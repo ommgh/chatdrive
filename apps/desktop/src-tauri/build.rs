@@ -3,6 +3,7 @@ fn main() {
   // command opt-in per capability (capabilities/default.json) instead of allowed by default.
   tauri_build::try_build(tauri_build::Attributes::new().app_manifest(
     tauri_build::AppManifest::new().commands(&[
+      "auth_fetch",
       "save_url_to_file",
       "open_url_with_system",
       "reveal_in_folder",

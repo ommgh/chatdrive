@@ -5,6 +5,7 @@
   "windows": ["main", "quick-send"],
   "permissions": [
     "core:default",
+    "allow-auth-fetch",
     "allow-save-url-to-file",
     "allow-open-url-with-system",
     "allow-reveal-in-folder",
