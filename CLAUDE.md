@@ -24,7 +24,7 @@ A personal drive with a chat interface (a dedicated replacement for WhatsApp "me
 - Never set `version`, `updated_at` or `user_id` from the client; they are server-owned.
 - Use bun, never npm/yarn/pnpm. EAS CLI: `eas` (installed globally for Node 26 under mise).
 
-## Status (2026-12-19)
+## Status (2026-12-20)
 
 Done (branch `v0.1-sync-ui`):
 - Infra: EAS linked (owner `zudlab`), app identifier `com.zudlabs.chatdrive` (iOS, Android, Tauri). Neon project `sweet-river-54909660` (Singapore) with Neon Auth; migrations 0001-0003 applied on `main` and on the `test` branch (0003 dropped the old `powersync` publication). R2 bucket `chatdrive` with CORS from `services/api/r2-cors.json`. wrangler logged in through OAuth.
@@ -35,6 +35,7 @@ Done (branch `v0.1-sync-ui`):
 - App (`apps/app`): sign-in/up (Neon Auth over HTTP), chat list, chat view, composer, library, search, settings, share flow, upload queue, all on local SQLite (expo-sqlite). Web smoke test passed 2026-12-19 in Chromium: sign in, create chat, send text and a link (preview arrives), reload keeps data and the `/chat/<id>` URL, sign out.
 - Desktop (`apps/desktop`): tray, global quick-send shortcut, windows, save/open files, and `auth_fetch` (Neon Auth requests from Rust, restricted to the Neon Auth host). `cargo check` and `cargo test` pass.
 - API deployed 2026-12-20: `https://chatdrive-api.om-67b.workers.dev` (Workers free plan, secrets from `.dev.vars`, so it uses Neon `main`). Redeploy with `cd services/api && bunx wrangler deploy` (add `--secrets-file .dev.vars` when secrets change). `e2e-client.ts` and `e2e-blobs.ts` pass against it with `E2E_API_URL=https://chatdrive-api.om-67b.workers.dev`. EAS `preview`/`production` builds use it (env in `apps/app/eas.json`); `development` builds use `apps/app/.env` through Metro.
+- Design system (2026-12-20, v0.2.0): `docs/DESIGN.md`. Violet→indigo brand, Instrument Serif / Inter / Geist Mono, new folder-bubble icon (sources in `apps/app/assets/brand/`). Tokens in `src/constants/theme.ts`, components in `src/components/ui.tsx`; screens use only those.
 - Checks passing: root `bun run typecheck`, core and api `bun test`, `bun run lint` in `apps/app`, `bunx expo-doctor` 20/20, `bunx expo export -p web`, `cargo check`. TypeScript is `~6.0.3` in every workspace (TypeScript 7 has no JS API, which breaks typescript-eslint).
 
 Not verified yet:
