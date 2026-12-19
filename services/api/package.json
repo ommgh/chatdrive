@@ -7,10 +7,15 @@
     "dev": "wrangler dev",
     "deploy": "wrangler deploy",
     "typecheck": "tsc --noEmit",
-    "cf-typegen": "wrangler types"
+    "cf-typegen": "wrangler types",
+    "test": "bun test"
   },
   "dependencies": {
-    "hono": "^5.0.3"
+    "@chatdrive/core": "workspace:*",
+    "@neondatabase/serverless": "^1.2.2",
+    "aws4fetch": "^1.0.20",
+    "hono": "^5.0.3",
+    "jose": "^6.3.1"
   },
   "devDependencies": {
     "typescript": "^7.1.2",

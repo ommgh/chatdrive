@@ -5,8 +5,10 @@
   "compatibility_date": "2026-12-01",
   "compatibility_flags": ["nodejs_compat"],
   "observability": { "enabled": true },
-  // File bytes (photos, videos, files, thumbnails).
-  "r2_buckets": [{ "binding": "BLOBS", "bucket_name": "chatdrive" }],
+  // File bytes (photos, videos, files, thumbnails). `remote: true` makes `wrangler dev` use the
+  // real bucket too: devices upload through presigned URLs, which always hit real R2, and the
+  // Worker's HEAD checks on complete must see those objects.
+  "r2_buckets": [{ "binding": "BLOBS", "bucket_name": "chatdrive", "remote": true }],
   // One UserSync object per user: holds device WebSockets and pokes them to pull.
   "durable_objects": {
     "bindings": [{ "name": "USER_SYNC", "class_name": "UserSync" }]
