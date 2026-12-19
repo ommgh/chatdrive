@@ -1,0 +1,18 @@
+{
+  "name": "chatdrive",
+  "private": true,
+  "workspaces": ["apps/*", "packages/*", "services/*"],
+  "scripts": {
+    "dev": "turbo run dev",
+    "app": "bun --filter @chatdrive/app start",
+    "desktop": "bun --filter @chatdrive/desktop dev",
+    "api": "bun --filter @chatdrive/api dev",
+    "build": "turbo run build",
+    "typecheck": "turbo run typecheck",
+    "lint": "turbo run lint"
+  },
+  "devDependencies": {
+    "turbo": "^2"
+  },
+  "packageManager": "bun@1.4.5"
+}

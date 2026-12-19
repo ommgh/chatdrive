@@ -1,0 +1,3 @@
+[install]
+# Expo/Metro need a hoisted node_modules in a monorepo; the isolated linker duplicates native modules.
+linker = "hoisted"

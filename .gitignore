@@ -1,0 +1,11 @@
+node_modules/
+.turbo/
+dist/
+.env
+.env*.local
+.dev.vars
+.wrangler/
+*.tsbuildinfo
+.DS_Store
+# Rust / Tauri
+target/
