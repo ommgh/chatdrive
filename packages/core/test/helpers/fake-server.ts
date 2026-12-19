@@ -16,7 +16,8 @@ const ALLOW: Record<Table, { insert: string[]; update: string[] }> = {
   },
   items: {
     insert: ["chat_id", "kind", "text", "meta", "blob_id", "reply_to_id", "starred", "device_id", "created_at", "deleted_at"],
-    update: ["chat_id", "text", "meta", "starred", "deleted_at"],
+    // As on the real server: meta is client-settable only on insert (link previews are server-written).
+    update: ["chat_id", "text", "starred", "deleted_at"],
   },
   blobs: {
     insert: ["sha256", "mime", "size", "width", "height", "duration_ms", "created_at"],

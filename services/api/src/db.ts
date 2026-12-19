@@ -6,6 +6,20 @@ import { neon, Pool, type PoolClient } from "@neondatabase/serverless";
 
 export type Tx = PoolClient;
 
+/**
+ * A request-scoped Pool. Without an "error" listener, an idle connection dropped by Neon (or the
+ * socket closing after the request) is emitted as an unhandled error and crashes wrangler dev.
+ */
+function newPool(env: Pick<Env, "DATABASE_URL">): Pool {
+  const pool = new Pool({ connectionString: env.DATABASE_URL });
+  pool.on("error", (err: Error) => console.warn("postgres pool error (idle connection):", err.message));
+  return pool;
+}
+
+async function endPool(pool: Pool): Promise<void> {
+  await pool.end().catch((err: unknown) => console.warn("postgres pool end failed:", err));
+}
+
 export interface TxOptions {
   isolation?: "read committed" | "repeatable read" | "serializable";
   readOnly?: boolean;
@@ -16,9 +30,11 @@ export async function withTransaction<T>(
   fn: (tx: Tx) => Promise<T>,
   opts: TxOptions = {},
 ): Promise<T> {
-  const pool = new Pool({ connectionString: env.DATABASE_URL });
-  const client = await pool.connect();
+  const pool = newPool(env);
+  let client: PoolClient | undefined;
+  let broken: Error | undefined;
   try {
+    client = await pool.connect();
     const mode = [
       opts.isolation ? `isolation level ${opts.isolation}` : "",
       opts.readOnly ? "read only" : "",
@@ -31,12 +47,15 @@ export async function withTransaction<T>(
       await client.query("commit");
       return result;
     } catch (err) {
-      await client.query("rollback").catch(() => {});
+      await client.query("rollback").catch((e: unknown) => {
+        broken = e instanceof Error ? e : new Error(String(e));
+      });
       throw err;
     }
   } finally {
-    client.release();
-    await pool.end();
+    // A connection whose rollback failed is destroyed rather than returned to the pool.
+    client?.release(broken);
+    await endPool(pool);
   }
 }
 
@@ -46,12 +65,12 @@ export async function query<R extends Record<string, unknown> = Record<string, u
   sql: string,
   params: unknown[] = [],
 ): Promise<R[]> {
-  const pool = new Pool({ connectionString: env.DATABASE_URL });
+  const pool = newPool(env);
   try {
     const res = await pool.query(sql, params);
     return res.rows as R[];
   } finally {
-    await pool.end();
+    await endPool(pool);
   }
 }
 

@@ -213,6 +213,35 @@ describe("sync", () => {
     await waitFor(() => a.getStatus().connected, "socket reopened");
   });
 
+  test("an edit made while a link preview arrives keeps the preview (meta is never replaced)", async () => {
+    const server = new FakeServer();
+    const a = track(makeClient(server));
+    await a.start();
+    const chat = await a.createChat({ title: "Links" });
+    const item = await a.sendText(chat.id, "https://example.com/post");
+    await a.syncNow();
+
+    // Offline: star the item locally while the server's unfurl job writes the preview.
+    server.offline = true;
+    a.setOnline(false);
+    await a.updateItem(item.id, { starred: true });
+    server.serverUpdate("user-1", "items", item.id, {
+      meta: { url: "https://example.com/post", title: "Great Post", site_name: "Example" },
+    });
+    expect((await a.getItem(item.id))?.meta).toEqual({ url: "https://example.com/post" }); // local optimistic row
+
+    server.offline = false;
+    a.setOnline(true);
+    await waitFor(async () => (await a.getItem(item.id))?.meta?.title === "Great Post", "preview after the edit");
+    const local = await a.getItem(item.id);
+    expect(local?.starred).toBe(true);
+    expect(local?.meta).toEqual({ url: "https://example.com/post", title: "Great Post", site_name: "Example" });
+    const serverRow = server.user("user-1").items.get(item.id)!;
+    expect(serverRow.meta).toEqual(local!.meta);
+    const update = server.pushedMutations().find((m) => m.op === "update" && m.table === "items")!;
+    expect(update.data).toEqual({ starred: true }); // no meta in client updates
+  });
+
   test("cursor ahead of the server resets to 0 and keeps the outbox", async () => {
     const server = new FakeServer();
     const errors: unknown[] = [];
