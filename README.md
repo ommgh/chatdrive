@@ -7,7 +7,7 @@ A personal drive with a chat interface. Make chats (folders), send them anything
 
 ## Stack
 
-Expo (mobile + web) · Tauri 2 (desktop) · Neon Postgres + Neon Auth · Cloudflare R2 · PowerSync (Postgres ↔ SQLite sync) · Hono on Cloudflare Workers · bun + Turborepo
+Expo (mobile + web) · Tauri 2 (desktop) · Neon Postgres + Neon Auth · Cloudflare R2 · our own push/pull sync (SQLite on device, Durable Object pokes) · Hono on Cloudflare Workers · bun + Turborepo
 
 ## Development
 

@@ -7,7 +7,7 @@ A personal drive with a chat interface (a dedicated replacement for WhatsApp "me
 - `apps/app`: Expo SDK 58 app (iOS, Android, web), Expo Router, routes in `src/app/`. Read `apps/app/AGENTS.md`: always `bunx expo install <pkg>` for packages in this app, and check the versioned Expo docs, not memory.
 - `apps/desktop`: Tauri 2 shell around the Expo web build (dev: http://localhost:8081, build: `apps/app/dist`, `web.output: "single"`).
 - `packages/core`: shared domain types. Keep them in step with `services/api/migrations/*.sql`.
-- `services/api`: Hono on Cloudflare Workers. R2 binding `BLOBS`. Run `bunx wrangler types` after changing `wrangler.jsonc`.
+- `services/api`: Hono on Cloudflare Workers. R2 binding `BLOBS`, Durable Object `USER_SYNC` (`src/sync/user-sync.ts`). Run `bunx wrangler types` after changing `wrangler.jsonc`.
 
 ## Commands (from the repo root)
 
@@ -18,9 +18,10 @@ A personal drive with a chat interface (a dedicated replacement for WhatsApp "me
 
 ## Conventions
 
-- Ids are UUIDv7 generated on the client. Deletes are soft (`deleted_at`). Every row has `user_id`.
+- Ids are UUIDv7 generated on the client, except blob ids: UUIDv5 of `user_id:sha256`, so identical files dedupe across devices. Deletes are soft (`deleted_at`). Every row has `user_id`.
 - File bytes go to R2 through presigned URLs and never pass through the Worker. Postgres stores metadata and text only.
-- Clients read and write local SQLite (PowerSync); the API applies uploaded writes after checking ownership.
+- Sync is our own (no PowerSync or Neon Realtime). Follow `docs/ARCHITECTURE.md` "Sync protocol" exactly: local write = table change + outbox entry in one SQLite transaction; push applies mutations idempotently by `last_mutation_id`; pull is by per-user `version`; every server write goes through the `bump_sync_version` trigger and is followed by a `UserSync.poke`.
+- Never set `version`, `updated_at` or `user_id` from the client; they are server-owned.
 - Use bun, never npm/yarn/pnpm. EAS CLI: `eas` (installed globally for Node 26 under mise).
 
 ## Status (2026-12-19)
@@ -28,12 +29,13 @@ A personal drive with a chat interface (a dedicated replacement for WhatsApp "me
 Done:
 - Scaffold: Expo template screens, empty Tauri shell, API stub routes returning 501.
 - EAS linked (owner `zudlab`). App identifier `com.zudlabs.chatdrive` (iOS, Android, Tauri).
-- Neon project `sweet-river-54909660` (Singapore) with the schema applied, logical replication on, and Neon Auth (Better Auth) provisioned.
+- Neon project `sweet-river-54909660` (Singapore): migrations 0001 and 0002 (sync) applied, and Neon Auth (Better Auth) provisioned. The publication `powersync` left over from the old plan is unused; drop it when convenient.
 - R2 bucket `chatdrive`, with CORS from `services/api/r2-cors.json` (dev + Tauri origins; add the production web origin when there is one, then `bunx wrangler r2 bucket cors set chatdrive --file r2-cors.json`).
 - wrangler is logged in through OAuth (account `67bd6b82…`), so it can manage R2 and deploy Workers.
 - Secrets are in `services/api/.dev.vars` and `services/api/.env` (gitignored). IDs and URLs are in `docs/ARCHITECTURE.md` under "Identifiers and infrastructure".
 
 Next steps:
-1. Set up a PowerSync instance connected to Neon (publication `powersync`, use the direct non-pooler connection), with auth via the Neon Auth JWKS. Write sync streams scoped by `user_id`.
-2. Replace the template screens: chat list, chat view, composer. Add the PowerSync client, local schema, and Neon Auth sign-in.
-3. Implement the `/v1/sync/upload` and `/v1/blobs/presign` routes, then the share-intent flow.
+1. Server sync: Neon Auth JWT verification (JWKS) middleware; implement `/v1/sync/push`, `/v1/sync/pull` (`@neondatabase/serverless` Pool for transactions) and `/v1/sync/ws`. Test against the Neon `main` branch, or a Neon branch for tests.
+2. Client sync engine in `packages/core`: a `LocalDb` interface (expo-sqlite first; check it on web and in Tauri/WebKitGTK), outbox, push/pull loop, WebSocket poke with reconnect.
+3. Replace the template screens: sign-in (Neon Auth), chat list, chat view, composer, all reading local SQLite.
+4. `/v1/blobs/presign` + `/complete` and the upload queue, then link previews, then the share-intent flow.
