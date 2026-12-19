@@ -111,9 +111,11 @@ export function FakeProviders({ children }: { children: ReactNode }) {
   );
 
   useEffect(() => {
-    if (seededUploadingBlob) simulateUpload(seededUploadingBlob, { start: 0.2 });
+    const blob = seededUploadingBlob;
+    const seed = blob ? setTimeout(() => simulateUpload(blob, { start: 0.2 }), 0) : null;
     const all = timers.current;
     return () => {
+      if (seed) clearTimeout(seed);
       for (const t of all) clearInterval(t);
     };
   }, [simulateUpload]);

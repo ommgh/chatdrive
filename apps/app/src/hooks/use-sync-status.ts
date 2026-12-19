@@ -1,14 +1,12 @@
 import type { SyncStatus } from "@chatdrive/core";
-import { useEffect, useState } from "react";
+import { useCallback, useSyncExternalStore } from "react";
 
 import { useClient } from "@/lib/context";
 
 export function useSyncStatus(): SyncStatus {
   const client = useClient();
-  const [status, setStatus] = useState<SyncStatus>(() => client.getStatus());
-  useEffect(() => {
-    setStatus(client.getStatus());
-    return client.onStatus(setStatus);
-  }, [client]);
-  return status;
+  // getStatus() returns the same object until the status changes, as useSyncExternalStore needs.
+  const subscribe = useCallback((onChange: () => void) => client.onStatus(() => onChange()), [client]);
+  const getSnapshot = useCallback(() => client.getStatus(), [client]);
+  return useSyncExternalStore(subscribe, getSnapshot, getSnapshot);
 }

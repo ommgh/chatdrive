@@ -1,6 +1,6 @@
 // Create or edit a chat (title, emoji, colour), plus the chat actions menu (rename, pin, delete).
 import type { Chat, Id } from "@chatdrive/core";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { Platform, StyleSheet, Text, View } from "react-native";
 
 import { ActionMenu, ConfirmDialog, Sheet, useToast, type MenuAnchor } from "@/components/overlay";
@@ -9,6 +9,10 @@ import { ChatColors, ChatEmojis, Radius, Spacing } from "@/constants/theme";
 import { goBack } from "@/hooks/use-navigation-helpers";
 import { useTheme } from "@/hooks/use-theme";
 import { useClient } from "@/lib/context";
+
+function randomColor(): string {
+  return ChatColors[Math.floor(Math.random() * ChatColors.length)]!;
+}
 
 export function ChatEditorSheet({
   visible,
@@ -30,13 +34,18 @@ export function ChatEditorSheet({
   const [color, setColor] = useState<string>(ChatColors[0]);
   const [saving, setSaving] = useState(false);
 
-  useEffect(() => {
-    if (!visible) return;
-    setTitle(chat?.title ?? "");
-    setEmoji(chat ? chat.emoji : "📁");
-    setColor(chat?.color ?? ChatColors[Math.floor(Math.random() * ChatColors.length)]);
-    setSaving(false);
-  }, [visible, chat]);
+  // Reset the form each time the sheet opens (for a new chat, or a different chat).
+  const openFor = visible ? (chat?.id ?? "new") : null;
+  const [prevOpenFor, setPrevOpenFor] = useState<string | null>(null);
+  if (openFor !== prevOpenFor) {
+    setPrevOpenFor(openFor);
+    if (openFor !== null) {
+      setTitle(chat?.title ?? "");
+      setEmoji(chat ? chat.emoji : "📁");
+      setColor(chat?.color ?? randomColor());
+      setSaving(false);
+    }
+  }
 
   const valid = title.trim().length > 0;
 
@@ -145,10 +154,9 @@ export function ChatActions({
   const toast = useToast();
   const [editing, setEditing] = useState(false);
   const [confirming, setConfirming] = useState(false);
+  // Keeps the last chat while the menu/sheets close (chat becomes null first).
   const [target, setTarget] = useState(chat);
-  useEffect(() => {
-    if (chat) setTarget(chat);
-  }, [chat]);
+  if (chat && chat !== target) setTarget(chat);
 
   return (
     <>

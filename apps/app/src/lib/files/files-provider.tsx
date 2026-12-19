@@ -27,10 +27,7 @@ export function FilesProvider({ children }: { children: ReactNode }) {
   const [uploads, setUploads] = useState<Record<string, UploadProgress>>({});
 
   useEffect(() => {
-    if (!controller) {
-      setUploads({});
-      return;
-    }
+    if (!controller) return;
     const off = controller.subscribe(setUploads);
     controller.start();
     const net = Network.addNetworkStateListener((s) =>
@@ -40,6 +37,7 @@ export function FilesProvider({ children }: { children: ReactNode }) {
       off();
       net.remove();
       controller.stop();
+      setUploads({});
     };
   }, [controller]);
 

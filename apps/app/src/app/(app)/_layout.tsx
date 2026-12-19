@@ -1,4 +1,4 @@
-import { router, Stack, usePathname } from "expo-router";
+import { router, Stack, usePathname, type Href } from "expo-router";
 import { useContext, useEffect } from "react";
 import { StyleSheet, View } from "react-native";
 
@@ -7,6 +7,9 @@ import { Spinner } from "@/components/ui";
 import { SidebarWidth } from "@/constants/theme";
 import { useIsWide, useTheme } from "@/hooks/use-theme";
 import { ClientContext, useShareIntent } from "@/lib/context";
+
+/** Path to restore once the client is ready (see AppLayout). */
+let openedAt: string | null = null;
 
 /**
  * Signed-in shell. Phones: a stack (chat list → chat). Wide screens: the chat list stays on the
@@ -19,6 +22,20 @@ export default function AppLayout() {
   const client = useContext(ClientContext);
   const share = useShareIntent();
   const pathname = usePathname();
+
+  // The stack below only mounts once the client exists (screens need it), and a stack that mounts
+  // late starts at its index route; this layout is also remounted then. Remember the URL the app
+  // was opened at (a reload or deep link such as /chat/<id>) and go back to it once the client is
+  // ready.
+  useEffect(() => {
+    if (!client) {
+      if (pathname !== "/") openedAt ??= pathname;
+      return;
+    }
+    const target = openedAt;
+    openedAt = null;
+    if (target && target !== pathname) router.replace(target as Href);
+  }, [client, pathname]);
 
   // Something was shared into the app: ask which chat it goes to.
   useEffect(() => {

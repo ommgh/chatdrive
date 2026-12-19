@@ -224,7 +224,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
   const t = useTheme();
   const insets = useSafeAreaInsets();
   const [toast, setToast] = useState<{ message: string; icon?: IconName; tone?: "default" | "danger"; key: number } | null>(null);
-  const opacity = useRef(new Animated.Value(0)).current;
+  const [opacity] = useState(() => new Animated.Value(0));
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const show = useCallback<ToastValue["show"]>(

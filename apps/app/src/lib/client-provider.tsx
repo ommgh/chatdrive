@@ -19,16 +19,16 @@ export function ClientProvider({ children }: { children: ReactNode }) {
   const { status, user, signOut } = useAuth();
   const { getToken, registerSignOutHook } = useAuthInternals();
   const [client, setClient] = useState<ChatDriveClient | null>(null);
-  const [failure, setFailure] = useState<string | null>(null);
   const userId = status === "signedIn" ? (user?.id ?? null) : null;
+  const [failed, setFailed] = useState<{ userId: string; message: string } | null>(null);
+  const failure = failed && failed.userId === userId ? failed.message : null;
 
   useEffect(() => {
     if (!userId) return;
     let cancelled = false;
     let c: ChatDriveClient | null = null;
     let closeDb: (() => Promise<void>) | undefined;
-    const subs: Array<() => void> = [];
-    setFailure(null);
+    const subs: (() => void)[] = [];
 
     (async () => {
       const db = await openLocalDb(userId);
@@ -61,7 +61,7 @@ export function ClientProvider({ children }: { children: ReactNode }) {
       setClient(c);
     })().catch((e) => {
       console.error("local database failed to open", e);
-      if (!cancelled) setFailure(e instanceof Error ? e.message : String(e));
+      if (!cancelled) setFailed({ userId, message: e instanceof Error ? e.message : String(e) });
     });
 
     return () => {
@@ -79,7 +79,7 @@ export function ClientProvider({ children }: { children: ReactNode }) {
     if (!failure) return null;
     return (
       <View style={{ flex: 1, alignItems: "center", justifyContent: "center", padding: 24, gap: 12 }}>
-        <Text style={{ fontSize: 17, fontWeight: "600" }}>Chat Drive can't open its local storage</Text>
+        <Text style={{ fontSize: 17, fontWeight: "600" }}>Chat Drive can&apos;t open its local storage</Text>
         <Text style={{ textAlign: "center", opacity: 0.7 }}>{failure}</Text>
         <Pressable onPress={() => void signOut()} style={{ padding: 12 }}>
           <Text style={{ color: "#208AEF" }}>Sign out</Text>

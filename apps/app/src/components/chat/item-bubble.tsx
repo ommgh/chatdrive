@@ -247,7 +247,6 @@ function ImageBody({ item, onOpen, maxWidth }: { item: Item; onOpen: () => void;
 }
 
 function VideoBody({ item, maxWidth }: { item: Item; maxWidth: number }) {
-  const t = useTheme();
   const files = useFiles();
   const blob = useBlob(item.blob_id);
   const hasThumb = !!blob?.thumb_r2_key;

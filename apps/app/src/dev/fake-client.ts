@@ -364,7 +364,7 @@ export class FakeClient implements ChatDriveClient {
     if (f) this.localFiles.set(blobId, { ...f, ...patch });
   }
   async listPendingUploads() {
-    const out: Array<{ blob: Blob; file: LocalFileRecord }> = [];
+    const out: { blob: Blob; file: LocalFileRecord }[] = [];
     for (const f of this.localFiles.values()) {
       const blob = this.blobs.get(f.blob_id);
       if (blob && (!f.original_uploaded || !f.thumb_uploaded)) out.push({ blob, file: f });

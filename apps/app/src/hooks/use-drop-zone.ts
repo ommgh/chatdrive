@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type RefObject } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type RefObject } from "react";
 import { Platform } from "react-native";
 
 import type { LocalFile } from "@/lib/context";
@@ -26,7 +26,9 @@ function hasFiles(e: DragEvent): boolean {
 export function useDropZone(ref: RefObject<unknown>, onFiles: (files: LocalFile[]) => void): boolean {
   const [over, setOver] = useState(false);
   const cb = useRef(onFiles);
-  cb.current = onFiles;
+  useLayoutEffect(() => {
+    cb.current = onFiles;
+  });
 
   useEffect(() => {
     if (Platform.OS !== "web") return;

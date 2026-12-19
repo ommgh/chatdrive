@@ -54,10 +54,7 @@ export function useBlobUri(blobId: Id | null | undefined, variant: "thumb" | "or
   const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {
-    if (!blobId) {
-      setUri(null);
-      return;
-    }
+    if (!blobId) return; // the hook returns null for no blob (below)
     let alive = true;
     (async () => {
       let u = await resolve(files, blobId, variant);
@@ -76,7 +73,7 @@ export function useBlobUri(blobId: Id | null | undefined, variant: "thumb" | "or
     });
   }, [client, blobId, uri]);
 
-  return uri;
+  return blobId ? uri : null;
 }
 
 /** Upload progress for a blob sent from this device, if any. */

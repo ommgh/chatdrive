@@ -63,8 +63,10 @@ export function ChatView({ chatId, focusItemId }: { chatId: Id; focusItemId?: Id
     const index = rows.findIndex((r) => r.type === "item" && r.item.id === focusItemId);
     if (index >= 0) {
       focusDone.current = focusItemId;
-      setHighlight(focusItemId);
-      setTimeout(() => listRef.current?.scrollToIndex({ index, viewPosition: 0.5, animated: true }), 120);
+      setTimeout(() => {
+        setHighlight(focusItemId);
+        listRef.current?.scrollToIndex({ index, viewPosition: 0.5, animated: true });
+      }, 120);
       setTimeout(() => setHighlight(null), 2600);
     } else if (hasMore && pagesTried.current < 20) {
       pagesTried.current++;
