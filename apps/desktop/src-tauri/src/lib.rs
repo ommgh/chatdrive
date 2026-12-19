@@ -3,6 +3,7 @@
 //! The JS side is apps/app/src/platform/desktop.ts (through `window.__TAURI__`).
 
 mod auth;
+mod db;
 mod files;
 mod shortcut;
 mod tray;
@@ -70,8 +71,14 @@ pub fn run() {
     .plugin(tauri_plugin_dialog::init())
     .plugin(tauri_plugin_opener::init())
     .manage(shortcut::QuickSendShortcut::default())
+    .manage(db::LocalDbs::default())
     .invoke_handler(tauri::generate_handler![
       auth::auth_fetch,
+      db::db_open,
+      db::db_close,
+      db::db_exec,
+      db::db_run,
+      db::db_all,
       files::save_url_to_file,
       files::open_url_with_system,
       files::reveal_in_folder,

@@ -7,7 +7,9 @@
 //! bind the key in the compositor to run `chatdrive --quick-send`, which reaches the running
 //! instance through tauri-plugin-single-instance. For Hyprland (~/.config/hypr/bindings.conf):
 //!
-//!     bind = CTRL SHIFT, SPACE, exec, chatdrive --quick-send
+//! ```text
+//! bind = CTRL SHIFT, SPACE, exec, chatdrive --quick-send
+//! ```
 
 use std::sync::Mutex;
 

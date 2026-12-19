@@ -1,16 +1,15 @@
-//! Linux (WebKitGTK) only: turn on the web platform features the app's local database needs.
+//! Linux (WebKitGTK) only: turn on the Storage API / OPFS web features and SharedArrayBuffer,
+//! which WebKitGTK 2.54 ships off (macOS WKWebView and Windows WebView2 have them on).
 //!
-//! expo-sqlite's web build keeps the database in the Origin Private File System through
-//! `FileSystemSyncAccessHandle` in a worker, and its synchronous API needs `SharedArrayBuffer`.
-//! WebKitGTK 2.54 ships these off: `navigator.storage` is undefined (the `StorageAPI`,
-//! `FileSystem` and `AccessHandle` features default to false), and `SharedArrayBuffer` is not
-//! exposed even when `crossOriginIsolated` is true (JSC option `useSharedArrayBuffer`).
-//! macOS (WKWebView) and Windows (WebView2) have them on already.
+//! The app's local database does NOT use them on desktop: even with these on, WebKitGTK's
+//! backend rejects `createSyncAccessHandle()` ("Backend does not support this operation"), which
+//! expo-sqlite's web storage needs, so the desktop app uses SQLite in Rust instead (`db.rs`).
+//! They stay on so web code that feature-detects `navigator.storage` behaves as in a browser.
 
 use std::ffi::CStr;
 
 use tauri::{Runtime, WebviewWindow};
-use webkit2gtk::WebViewExt;
+use webkit2gtk::{SettingsExt, WebViewExt};
 use webkit2gtk::glib::translate::ToGlibPtr;
 use webkit2gtk_sys as ffi;
 
@@ -59,6 +58,10 @@ pub fn enable_storage_features<R: Runtime>(window: &WebviewWindow<R>) {
       ffi::webkit_feature_list_unref(list);
     }
     log::info!("{label}: enabled WebKit features {enabled:?}");
+    // Dev builds: print the page's console (and workers') to stdout, since WebKitGTK has no
+    // easy devtools here.
+    #[cfg(debug_assertions)]
+    settings.set_enable_write_console_messages_to_stdout(true);
     webview.reload();
   });
   if let Err(e) = result {

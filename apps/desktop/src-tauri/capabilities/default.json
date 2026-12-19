@@ -2,10 +2,18 @@
   "$schema": "../gen/schemas/desktop-schema.json",
   "identifier": "default",
   "description": "What the Chat Drive web app may call from its windows. Plugins (dialog, opener, global-shortcut, window-state) are used only from Rust, so no plugin permissions are granted to the webview.",
-  "windows": ["main", "quick-send"],
+  "windows": [
+    "main",
+    "quick-send"
+  ],
   "permissions": [
     "core:default",
     "allow-auth-fetch",
+    "allow-db-open",
+    "allow-db-close",
+    "allow-db-exec",
+    "allow-db-run",
+    "allow-db-all",
     "allow-save-url-to-file",
     "allow-open-url-with-system",
     "allow-reveal-in-folder",

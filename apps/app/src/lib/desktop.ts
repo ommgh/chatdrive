@@ -3,7 +3,7 @@
 // src/platform/desktop; this file talks to the same commands through Tauri's IPC global so the
 // app still bundles when that module is absent, and every call degrades to null/false off-desktop.
 
-type Invoke = <T>(cmd: string, args?: Record<string, unknown>) => Promise<T>;
+export type Invoke = <T>(cmd: string, args?: Record<string, unknown>) => Promise<T>;
 
 function tauriInvoke(): Invoke | null {
   if (typeof window === "undefined") return null;
@@ -12,6 +12,11 @@ function tauriInvoke(): Invoke | null {
     __TAURI__?: { core?: { invoke?: Invoke } };
   };
   return w.__TAURI__?.core?.invoke ?? w.__TAURI_INTERNALS__?.invoke ?? null;
+}
+
+/** The shell's IPC `invoke`, or null outside the desktop app. */
+export function desktopInvoke(): Invoke | null {
+  return tauriInvoke();
 }
 
 /** true inside the Tauri desktop shell. */

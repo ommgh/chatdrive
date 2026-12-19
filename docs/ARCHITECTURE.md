@@ -170,7 +170,8 @@ The device then deletes outbox entries with `id <= last_mutation_id`.
 ### Local SQLite per platform
 
 - **iOS/Android:** `expo-sqlite`.
-- **Web and the Tauri desktop:** try `expo-sqlite`'s web (wasm/OPFS) support first. If it's unreliable in WebKitGTK (Linux), use `tauri-plugin-sql` behind the same small `LocalDb` interface in `packages/core`.
+- **Web:** `expo-sqlite`'s web (wasm/OPFS) support.
+- **Tauri desktop:** SQLite in the Rust shell (rusqlite, bundled, with FTS5) behind the same `LocalDb` interface, through IPC commands (`apps/desktop/src-tauri/src/db.rs`). Decided 2026-12-20 after testing: WebKitGTK's OPFS backend rejects `createSyncAccessHandle()` ("Backend does not support this operation"), which expo-sqlite's web storage needs. Used on every desktop OS so the three behave the same.
 - **Optional ORM:** Drizzle (`drizzle-orm/expo-sqlite` with `useLiveQuery`) works well on the client.
 
 ## Repository layout

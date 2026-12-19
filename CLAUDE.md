@@ -33,7 +33,7 @@ Done (branch `v0.1-sync-ui`):
 - Core (`packages/core`): ids, blob protocol, client sync engine (`createClient`: LocalDb interface, outbox, push/pull, WS poke with reconnect, FTS5 search). `bun test` with a fake server.
 - Engine e2e against `wrangler dev` + real Neon Auth: `bun test/helpers/e2e-client.ts` in `services/api` (two engines: create, text, link preview via unfurl → poke → pull, convergence through pokes, delete; cleans up its rows). Passed 2026-12-19. `test/helpers/e2e-sync.ts` is the raw-HTTP version.
 - App (`apps/app`): sign-in/up (Neon Auth over HTTP), chat list, chat view, composer, library, search, settings, share flow, upload queue, all on local SQLite (expo-sqlite). Web smoke test passed 2026-12-19 in Chromium: sign in, create chat, send text and a link (preview arrives), reload keeps data and the `/chat/<id>` URL, sign out.
-- Desktop (`apps/desktop`): tray, global quick-send shortcut, windows, save/open files, and `auth_fetch` (Neon Auth requests from Rust, restricted to the Neon Auth host). `cargo check` and `cargo test` pass.
+- Desktop (`apps/desktop`): tray, global quick-send shortcut, windows, save/open files, `auth_fetch` (Neon Auth requests from Rust, restricted to the Neon Auth host), and the local database as SQLite in Rust (`src/db.rs`, IPC commands `db_*`; expo-sqlite's OPFS storage doesn't work in WebKitGTK). Verified 2026-12-20 in a real WebKitGTK window: sign-in, local db (FTS5), send, sync to the server. Debug builds print the webview console to the terminal. `cargo check` and `cargo test` pass.
 - API deployed 2026-12-20: `https://chatdrive-api.om-67b.workers.dev` (Workers free plan, secrets from `.dev.vars`, so it uses Neon `main`). Redeploy with `cd services/api && bunx wrangler deploy` (add `--secrets-file .dev.vars` when secrets change). `e2e-client.ts` and `e2e-blobs.ts` pass against it with `E2E_API_URL=https://chatdrive-api.om-67b.workers.dev`. EAS `preview`/`production` builds use it (env in `apps/app/eas.json`); `development` builds use `apps/app/.env` through Metro.
 - Design system (2026-12-20, v0.2.0): `docs/DESIGN.md`. Violet→indigo brand, Instrument Serif / Inter / Geist Mono, new folder-bubble icon (sources in `apps/app/assets/brand/`). Tokens in `src/constants/theme.ts`, components in `src/components/ui.tsx`; screens use only those.
 - Checks passing: root `bun run typecheck`, core and api `bun test`, `bun run lint` in `apps/app`, `bunx expo-doctor` 20/20, `bunx expo export -p web`, `cargo check`. TypeScript is `~6.0.3` in every workspace (TypeScript 7 has no JS API, which breaks typescript-eslint).
@@ -41,7 +41,7 @@ Done (branch `v0.1-sync-ui`):
 Not verified yet:
 - iOS and Android on devices (development build): sign-in with the cookie transport, expo-sqlite, share intent, uploads, background/foreground sync.
 - File uploads from the UI (picker → hash → upload queue → thumbnail on another device). The upload protocol itself passed against the deployed Worker and real R2 (`test/helpers/e2e-blobs.ts`).
-- Tauri on a real window: `auth_fetch` sign-in, expo-sqlite (wasm/OPFS) in WebKitGTK/WKWebView/WebView2, and whether Neon Auth's Partitioned cookie matters there; drag-and-drop, tray and shortcut on each OS.
+- Tauri on macOS/Windows (Linux dev build verified): sign-in cookie handling, drag-and-drop, tray and shortcut on each OS; a production (`tauri build`) run.
 - Production web app: no production web origin yet (add it to `r2-cors.json` and Neon Auth trusted domains when the web app is hosted).
 
 Next steps:

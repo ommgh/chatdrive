@@ -4,6 +4,11 @@ fn main() {
   tauri_build::try_build(tauri_build::Attributes::new().app_manifest(
     tauri_build::AppManifest::new().commands(&[
       "auth_fetch",
+      "db_open",
+      "db_close",
+      "db_exec",
+      "db_run",
+      "db_all",
       "save_url_to_file",
       "open_url_with_system",
       "reveal_in_folder",
