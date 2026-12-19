@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-hide-quick-send"
+description = "Enables the hide_quick_send command without any pre-configured scope."
+commands.allow = ["hide_quick_send"]
+
+[[permission]]
+identifier = "deny-hide-quick-send"
+description = "Denies the hide_quick_send command without any pre-configured scope."
+commands.deny = ["hide_quick_send"]

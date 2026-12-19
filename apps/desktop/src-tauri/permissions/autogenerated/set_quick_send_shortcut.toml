@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-set-quick-send-shortcut"
+description = "Enables the set_quick_send_shortcut command without any pre-configured scope."
+commands.allow = ["set_quick_send_shortcut"]
+
+[[permission]]
+identifier = "deny-set-quick-send-shortcut"
+description = "Denies the set_quick_send_shortcut command without any pre-configured scope."
+commands.deny = ["set_quick_send_shortcut"]
