@@ -2,18 +2,17 @@
   "expo": {
     "name": "Chat Drive",
     "slug": "chatdrive",
-    "version": "1.0.0",
+    "version": "0.2.0",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
     "scheme": "chatdrive",
     "userInterfaceStyle": "automatic",
     "ios": {
-      "icon": "./assets/expo.icon",
       "bundleIdentifier": "com.zudlabs.chatdrive"
     },
     "android": {
       "adaptiveIcon": {
-        "backgroundColor": "#E6F4FE",
+        "backgroundColor": "#7B47F0",
         "foregroundImage": "./assets/images/android-icon-foreground.png",
         "backgroundImage": "./assets/images/android-icon-background.png",
         "monochromeImage": "./assets/images/android-icon-monochrome.png"
@@ -30,9 +29,13 @@
       [
         "expo-splash-screen",
         {
-          "backgroundColor": "#208AEF",
-          "image": "./assets/images/splash-icon.png",
-          "imageWidth": 76
+          "backgroundColor": "#F5F4F8",
+          "image": "./assets/images/splash-icon-violet.png",
+          "imageWidth": 96,
+          "dark": {
+            "backgroundColor": "#0D0A16",
+            "image": "./assets/images/splash-icon-violet.png"
+          }
         }
       ],
       [
@@ -87,6 +90,7 @@
         "projectId": "d45dcb3f-0281-46c0-8d01-d53e6352d635"
       }
     },
-    "owner": "zudlab"
+    "owner": "zudlab",
+    "primaryColor": "#7B47F0"
   }
 }
