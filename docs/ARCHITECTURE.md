@@ -113,7 +113,7 @@ chatdrive/
 
 ## Identifiers and infrastructure
 
-Secrets are **not** in the repo. They live in `services/api/.dev.vars` (Worker secrets) and `services/api/.env` (wrangler's Cloudflare token), both gitignored. For production, set them with `bunx wrangler secret put NAME`.
+Secrets are **not** in the repo. They live in `services/api/.dev.vars` (Worker secrets) and `services/api/.env` (account id and the object-scoped R2 token, deliberately not named `CLOUDFLARE_API_TOKEN` so wrangler uses your OAuth login), both gitignored. For production, set them with `bunx wrangler secret put NAME`.
 
 | What | Value |
 |---|---|
