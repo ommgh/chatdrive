@@ -29,12 +29,12 @@ Done:
 - Scaffold: Expo template screens, empty Tauri shell, API stub routes returning 501.
 - EAS linked (owner `zudlab`).
 - Neon project `sweet-river-54909660` (Singapore) with the schema applied, logical replication on, and Neon Auth (Better Auth) provisioned.
-- R2 bucket `chatdrive`.
+- R2 bucket `chatdrive`, with CORS from `services/api/r2-cors.json` (dev + Tauri origins; add the production web origin when there is one, then `bunx wrangler r2 bucket cors set chatdrive --file r2-cors.json`).
+- wrangler is logged in through OAuth (account `67bd6b82…`), so it can manage R2 and deploy Workers.
 - Secrets are in `services/api/.dev.vars` and `services/api/.env` (gitignored). IDs and URLs are in `docs/ARCHITECTURE.md` under "Identifiers and infrastructure".
 
 Next steps:
 1. Set the iOS bundle id and Android package in `apps/app/app.json`.
-2. Set R2 CORS for direct uploads from web and desktop (origins: `http://localhost:8081`, `tauri://localhost`, `http://tauri.localhost`). Needs `wrangler login` or an admin token; the current R2 token is object-only.
-3. Set up a PowerSync instance connected to Neon (publication `powersync`, use the direct non-pooler connection), with auth via the Neon Auth JWKS. Write sync streams scoped by `user_id`.
-4. Replace the template screens: chat list, chat view, composer. Add the PowerSync client, local schema, and Neon Auth sign-in.
-5. Implement the `/v1/sync/upload` and `/v1/blobs/presign` routes, then the share-intent flow.
+2. Set up a PowerSync instance connected to Neon (publication `powersync`, use the direct non-pooler connection), with auth via the Neon Auth JWKS. Write sync streams scoped by `user_id`.
+3. Replace the template screens: chat list, chat view, composer. Add the PowerSync client, local schema, and Neon Auth sign-in.
+4. Implement the `/v1/sync/upload` and `/v1/blobs/presign` routes, then the share-intent flow.

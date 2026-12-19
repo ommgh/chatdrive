@@ -125,7 +125,8 @@ Secrets are **not** in the repo. They live in `services/api/.dev.vars` (Worker s
 | Neon branch / database | `main` (`br-rough-darkness-bitgsv84`) / `neondb`. Migration `0001_init.sql` applied; publication `powersync` exists. |
 | Neon Auth | Better Auth. Base URL `https://ep-hidden-flower-bi0byz60.neonauth.c-5.ap-southeast-1.aws.neon.tech/neondb/auth`; JWKS at `…/auth/.well-known/jwks.json`. Users are mirrored into `neon_auth.users_sync`. |
 | R2 bucket | `chatdrive` in account `67bd6b8225a9fd2bc26b20efe8c831a1`; S3 endpoint `https://67bd6b8225a9fd2bc26b20efe8c831a1.r2.cloudflarestorage.com` |
-| R2 credentials | S3 access key pair (verified: can list the bucket) and an R2 API token scoped to object access. **The token can't list buckets, set CORS, or deploy Workers.** Use `bunx wrangler login` or a token with Workers Scripts Edit + R2 admin for those. |
+| R2 credentials | S3 access key pair (verified: can list the bucket) and an R2 API token scoped to object access. The token can't manage buckets or deploy Workers; wrangler uses an OAuth login for that (`bunx wrangler login`). |
+| R2 CORS | `services/api/r2-cors.json`: GET/PUT/HEAD from `http://localhost:8081` and the Tauri origins; exposes `ETag` for multipart uploads. Add the production web origin later. |
 | GitHub | `github.com/ommgh/chatdrive`, branch `master` (SSH remote) |
 
 ## Expected cost (personal use)
