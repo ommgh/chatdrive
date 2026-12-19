@@ -1,14 +1,15 @@
-/**
- * Learn more about light and dark modes:
- * https://docs.expo.dev/guides/color-schemes/
- */
+import { useWindowDimensions } from "react-native";
 
-import { Colors } from '@/constants/theme';
-import { useColorScheme } from '@/hooks/use-color-scheme';
+import { Colors, WideBreakpoint, type Palette } from "@/constants/theme";
+import { useColorScheme } from "@/hooks/use-color-scheme";
 
-export function useTheme() {
-  const scheme = useColorScheme();
-  const theme = scheme === 'dark' ? 'dark' : 'light';
+export function useTheme(): Palette & { scheme: "light" | "dark" } {
+  const scheme = useColorScheme() === "dark" ? "dark" : "light";
+  return { ...Colors[scheme], scheme };
+}
 
-  return Colors[theme];
+/** Two-pane layout (web/desktop/tablet landscape). */
+export function useIsWide(): boolean {
+  const { width } = useWindowDimensions();
+  return width >= WideBreakpoint;
 }
