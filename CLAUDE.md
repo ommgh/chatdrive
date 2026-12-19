@@ -26,16 +26,24 @@ A personal drive with a chat interface (a dedicated replacement for WhatsApp "me
 
 ## Status (2026-12-19)
 
-Done:
-- Scaffold: Expo template screens, empty Tauri shell, API stub routes returning 501.
-- EAS linked (owner `zudlab`). App identifier `com.zudlabs.chatdrive` (iOS, Android, Tauri).
-- Neon project `sweet-river-54909660` (Singapore): migrations 0001 and 0002 (sync) applied, and Neon Auth (Better Auth) provisioned. The publication `powersync` left over from the old plan is unused; drop it when convenient.
-- R2 bucket `chatdrive`, with CORS from `services/api/r2-cors.json` (dev + Tauri origins; add the production web origin when there is one, then `bunx wrangler r2 bucket cors set chatdrive --file r2-cors.json`).
-- wrangler is logged in through OAuth (account `67bd6b82…`), so it can manage R2 and deploy Workers.
-- Secrets are in `services/api/.dev.vars` and `services/api/.env` (gitignored). IDs and URLs are in `docs/ARCHITECTURE.md` under "Identifiers and infrastructure".
+Done (branch `v0.1-sync-ui`):
+- Infra: EAS linked (owner `zudlab`), app identifier `com.zudlabs.chatdrive` (iOS, Android, Tauri). Neon project `sweet-river-54909660` (Singapore) with Neon Auth; migrations 0001-0003 applied on `main` and on the `test` branch (0003 dropped the old `powersync` publication). R2 bucket `chatdrive` with CORS from `services/api/r2-cors.json`. wrangler logged in through OAuth.
+- Secrets: `services/api/.dev.vars` (wrangler dev → Neon `main`), `services/api/.env`, `services/api/.env.test.local` (Neon `test` branch + a throwaway Neon Auth user for e2e), `apps/app/.env` (public config). All gitignored. IDs and URLs are in `docs/ARCHITECTURE.md`.
+- API (`services/api`): JWKS JWT middleware, `/v1/sync/push` (one SQL call, `sync_apply_push`), `/v1/sync/pull`, `/v1/sync/ws` (UserSync DO, hibernation), blobs presign/complete (incl. multipart; thumbnails are made on the device and uploaded as variant `thumb`), link previews (unfurl with SSRF checks, image copied to R2, merged into `items.meta`). `bun test` against the Neon `test` branch.
+- Core (`packages/core`): ids, blob protocol, client sync engine (`createClient`: LocalDb interface, outbox, push/pull, WS poke with reconnect, FTS5 search). `bun test` with a fake server.
+- Engine e2e against `wrangler dev` + real Neon Auth: `bun test/helpers/e2e-client.ts` in `services/api` (two engines: create, text, link preview via unfurl → poke → pull, convergence through pokes, delete; cleans up its rows). Passed 2026-12-19. `test/helpers/e2e-sync.ts` is the raw-HTTP version.
+- App (`apps/app`): sign-in/up (Neon Auth over HTTP), chat list, chat view, composer, library, search, settings, share flow, upload queue, all on local SQLite (expo-sqlite). Web smoke test passed 2026-12-19 in Chromium: sign in, create chat, send text and a link (preview arrives), reload keeps data and the `/chat/<id>` URL, sign out.
+- Desktop (`apps/desktop`): tray, global quick-send shortcut, windows, save/open files, and `auth_fetch` (Neon Auth requests from Rust, restricted to the Neon Auth host). `cargo check` and `cargo test` pass.
+- Checks passing: root `bun run typecheck`, core and api `bun test`, `bun run lint` in `apps/app`, `bunx expo-doctor` 20/20, `bunx expo export -p web`, `cargo check`. TypeScript is `~6.0.3` in every workspace (TypeScript 7 has no JS API, which breaks typescript-eslint).
+
+Not verified yet:
+- iOS and Android on devices (development build): sign-in with the cookie transport, expo-sqlite, share intent, uploads, background/foreground sync.
+- File uploads end to end from the UI (presign → R2 PUT → complete → thumbnail on another device). The routes are tested with an in-memory R2 binding only.
+- Tauri on a real window: `auth_fetch` sign-in, expo-sqlite (wasm/OPFS) in WebKitGTK/WKWebView/WebView2, and whether Neon Auth's Partitioned cookie matters there; drag-and-drop, tray and shortcut on each OS.
+- Production: the Worker is not deployed; no production web origin yet (add it to `r2-cors.json` and Neon Auth trusted domains).
 
 Next steps:
-1. Server sync: Neon Auth JWT verification (JWKS) middleware; implement `/v1/sync/push`, `/v1/sync/pull` (`@neondatabase/serverless` Pool for transactions) and `/v1/sync/ws`. Test against the Neon `main` branch, or a Neon branch for tests.
-2. Client sync engine in `packages/core`: a `LocalDb` interface (expo-sqlite first; check it on web and in Tauri/WebKitGTK), outbox, push/pull loop, WebSocket poke with reconnect.
-3. Replace the template screens: sign-in (Neon Auth), chat list, chat view, composer, all reading local SQLite.
-4. `/v1/blobs/presign` + `/complete` and the upload queue, then link previews, then the share-intent flow.
+1. Device testing on iOS/Android (`eas build --profile development`) and a Tauri run on Linux/macOS/Windows; fix what breaks.
+2. Upload flow end to end against real R2 (original + device-made thumbnail), from web, desktop and mobile.
+3. JWT verification checks only signature, expiry and `sub`: add `iss`/`aud` checks once Neon Auth's values are confirmed.
+4. Deploy the Worker (`bunx wrangler secret put …`, `bunx wrangler deploy`), set the production web origin, build desktop installers.

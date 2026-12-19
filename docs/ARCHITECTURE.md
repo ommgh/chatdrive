@@ -199,7 +199,7 @@ Secrets are **not** in the repo. They live in `services/api/.dev.vars` (Worker s
 | EAS project | id `d45dcb3f-0281-46c0-8d01-d53e6352d635`, owner `zudlab` (linked in `apps/app/app.json`) |
 | App identifier | `com.zudlabs.chatdrive`: iOS bundle id, Android package, and Tauri identifier |
 | Neon project | `chatdrive`, id `sweet-river-54909660`, org ZudLabs, region `aws-ap-southeast-1` (Singapore, the closest to India), Postgres 18, logical replication **on** |
-| Neon branch / database | `main` (`br-rough-darkness-bitgsv84`) / `neondb`. Migrations `0001_init.sql` and `0002_sync.sql` applied. Logical replication is on (left over from the PowerSync plan, harmless; it can't be turned off). The unused publication `powersync` can be dropped (`drop publication powersync;`). |
+| Neon branch / database | `main` (`br-rough-darkness-bitgsv84`) / `neondb`. Migrations `0001_init.sql` to `0003_sync_push.sql` applied (also on the `test` branch). Logical replication is on (left over from the PowerSync plan, harmless; it can't be turned off). `0003` dropped the unused publication `powersync`. |
 | Neon Auth | Better Auth. Base URL `https://ep-hidden-flower-bi0byz60.neonauth.c-5.ap-southeast-1.aws.neon.tech/neondb/auth`; JWKS at `…/auth/.well-known/jwks.json`. Users are mirrored into `neon_auth.users_sync`. |
 | R2 bucket | `chatdrive` in account `67bd6b8225a9fd2bc26b20efe8c831a1`; S3 endpoint `https://67bd6b8225a9fd2bc26b20efe8c831a1.r2.cloudflarestorage.com` |
 | R2 credentials | S3 access key pair (verified: can list the bucket) and an R2 API token scoped to object access. The token can't manage buckets or deploy Workers; wrangler uses an OAuth login for that (`bunx wrangler login`). |
