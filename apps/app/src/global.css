@@ -1,9 +1,10 @@
 :root {
   --font-sans:
-    Inter, ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial,
-    sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Noto Color Emoji';
-  --font-mono:
-    ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace;
+    Inter_400Regular, Inter, ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue',
+    Arial, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Noto Color Emoji';
+  --font-display: InstrumentSerif_400Regular, 'Instrument Serif', Georgia, 'Times New Roman', serif;
+  --font-mono: GeistMono_400Regular, 'Geist Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --scrollbar: rgba(122, 69, 240, 0.28);
 }
 
 html,
@@ -16,7 +17,13 @@ body {
   font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+  font-feature-settings: 'cv11', 'ss01';
   overscroll-behavior: none;
+}
+
+::selection {
+  background: rgba(138, 68, 242, 0.22);
 }
 
 /* Inputs draw their own focus state. */
@@ -25,17 +32,17 @@ textarea:focus {
   outline: none;
 }
 
-/* Thin, quiet scrollbars. */
+/* Thin, quiet scrollbars tinted with the brand. */
 * {
   scrollbar-width: thin;
-  scrollbar-color: rgba(128, 138, 150, 0.35) transparent;
+  scrollbar-color: var(--scrollbar) transparent;
 }
 *::-webkit-scrollbar {
   width: 8px;
   height: 8px;
 }
 *::-webkit-scrollbar-thumb {
-  background: rgba(128, 138, 150, 0.35);
+  background: var(--scrollbar);
   border-radius: 8px;
 }
 *::-webkit-scrollbar-track {

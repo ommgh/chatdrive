@@ -73,7 +73,9 @@ export const ItemBubble = memo(function ItemBubble({ item, onMenu, onOpenImage, 
               maxWidth,
               backgroundColor: t.bubble,
               borderColor: highlighted ? t.accent : t.bubbleBorder,
-              borderWidth: highlighted ? 2 : StyleSheet.hairlineWidth,
+              borderWidth: highlighted ? 2 : 1,
+              shadowColor: highlighted ? "#7A45F0" : t.shadow,
+              shadowOpacity: highlighted ? 0.35 : t.scheme === "dark" ? 0 : 0.6,
               padding: media ? 4 : item.kind === "text" ? 0 : 6,
             },
           ]}
@@ -170,7 +172,7 @@ function LinkBody({ item }: { item: Item }) {
         <View style={{ padding: 10, gap: 3 }}>
           <View style={{ flexDirection: "row", alignItems: "center", gap: 5 }}>
             <Icon name="link" size={13} color={t.textFaint} />
-            <AppText variant="caption" tone="faint" numberOfLines={1} style={{ flexShrink: 1, textTransform: "uppercase", letterSpacing: 0.4 }}>
+            <AppText variant="label" tone="accent" numberOfLines={1} style={{ flexShrink: 1 }}>
               {meta?.site_name || hostOf(url)}
             </AppText>
           </View>
@@ -372,13 +374,13 @@ function Footer({ item, overlay }: { item: Item; overlay: boolean }) {
   const color = overlay ? "#fff" : t.bubbleMeta;
   const content = (
     <>
-      {item.starred ? <Icon name="star" size={12} color={overlay ? "#FDE68A" : t.warning} /> : null}
+      {item.starred ? <Icon name="star" size={12} color={overlay ? "#E6DAFF" : t.accent} /> : null}
       {device ? (
-        <AppText variant="caption" style={{ color }} numberOfLines={1}>
+        <AppText variant="label" style={{ color, letterSpacing: 0.6, fontSize: 9.5 }} numberOfLines={1}>
           {device} ·
         </AppText>
       ) : null}
-      <AppText variant="caption" style={{ color }}>
+      <AppText variant="label" style={{ color, letterSpacing: 0.6, fontSize: 9.5 }}>
         {clock(item.created_at)}
       </AppText>
     </>
@@ -386,18 +388,20 @@ function Footer({ item, overlay }: { item: Item; overlay: boolean }) {
   if (overlay) {
     return <View style={styles.footerOverlay}>{content}</View>;
   }
-  return <View style={[styles.footer, item.kind === "text" && { paddingHorizontal: 12, paddingBottom: 7, marginTop: -4 }]}>{content}</View>;
+  return <View style={[styles.footer, item.kind === "text" && { paddingHorizontal: 14, paddingBottom: 8, marginTop: -2 }]}>{content}</View>;
 }
 
 const styles = StyleSheet.create({
   outer: { paddingHorizontal: 14, alignItems: "flex-end" },
   line: { flexDirection: "row", alignItems: "center", justifyContent: "flex-end", maxWidth: "100%" },
   bubble: {
-    borderRadius: Radius.lg + 2,
+    borderRadius: Radius.lg,
     borderBottomRightRadius: 6,
     overflow: "hidden",
+    shadowRadius: 10,
+    shadowOffset: { width: 0, height: 3 },
   },
-  textPad: { paddingHorizontal: 12, paddingTop: 8, paddingBottom: 4 },
+  textPad: { paddingHorizontal: 14, paddingTop: 10, paddingBottom: 4 },
   linkCard: { borderRadius: Radius.md, overflow: "hidden", minWidth: 240 },
   linkImage: { width: "100%", aspectRatio: 1.91, maxHeight: 200 },
   media: { borderRadius: Radius.md + 2, overflow: "hidden" },

@@ -10,7 +10,7 @@ import { ItemBubble } from "@/components/chat/item-bubble";
 import { duration, fileIcon, fileSize, hostOf, itemFilename, linkMeta, relativeTime } from "@/components/format";
 import { Icon, type IconName } from "@/components/icon";
 import { ScreenHeader } from "@/components/screen-header";
-import { AppText, EmptyState, IconButton, Spinner, Touchable } from "@/components/ui";
+import { AppText, EmptyState, Glow, IconButton, Spinner, Touchable } from "@/components/ui";
 import { contextMenuProps } from "@/components/web-events";
 import { ChatMaxWidth, Radius, Spacing } from "@/constants/theme";
 import { useBlobUri, useUpload } from "@/hooks/use-blob-uri";
@@ -90,7 +90,8 @@ function KindView({ kind }: { kind: Exclude<Kind, "starred"> }) {
     );
 
   return (
-    <View style={{ flex: 1, backgroundColor: t.surface }}>
+    <View style={{ flex: 1, backgroundColor: t.background }}>
+      <Glow height={260} strength={0.6} />
       <ScreenHeader title={meta.title} subtitle={items.length ? `${items.length}${hasMore ? "+" : ""} across all chats` : undefined} />
       <View style={{ flex: 1 }} onLayout={(e) => setWidth(e.nativeEvent.layout.width)}>
         {body}
@@ -113,7 +114,7 @@ function MediaCell({ item, size, onPress, onMenu }: { item: Item; size: number; 
       onLongPress={() => onMenu(item, null)}
       {...contextMenuProps((a) => onMenu(item, a))}
       hoverStyle={{ opacity: 0.9 }}
-      style={{ width: size, height: size, borderRadius: 6, overflow: "hidden", backgroundColor: isVideo ? "#0B0F14" : t.surfaceAlt }}
+      style={{ width: size, height: size, borderRadius: 6, overflow: "hidden", backgroundColor: isVideo ? "#0D0A16" : t.surfaceAlt }}
       accessibilityLabel={isVideo ? "Video" : "Photo"}
     >
       {uri ? <Image source={{ uri }} style={StyleSheet.absoluteFill} contentFit="cover" transition={120} recyclingKey={item.id} /> : null}
@@ -159,7 +160,7 @@ function LinkRow({ item, chatTitle, onMenu }: { item: Item; chatTitle?: string; 
             {meta.description}
           </AppText>
         ) : null}
-        <AppText variant="caption" tone="faint" numberOfLines={1}>
+        <AppText variant="label" tone="faint" numberOfLines={1} style={{ letterSpacing: 0.6 }}>
           {[meta?.site_name || hostOf(url), chatTitle, relativeTime(item.created_at)].filter(Boolean).join(" · ")}
         </AppText>
       </View>
@@ -188,7 +189,7 @@ function FileRow({ item, chatTitle, onMenu }: { item: Item; chatTitle?: string; 
         <AppText variant="bodyStrong" numberOfLines={1}>
           {name}
         </AppText>
-        <AppText variant="caption" tone="faint" numberOfLines={1}>
+        <AppText variant="label" tone="faint" numberOfLines={1} style={{ letterSpacing: 0.6 }}>
           {[fileSize(blob?.size), chatTitle, relativeTime(item.created_at)].filter(Boolean).join(" · ")}
         </AppText>
       </View>
@@ -207,6 +208,7 @@ function StarredView() {
   const bubbleMax = Math.max(220, Math.min(width - 28, ChatMaxWidth) * 0.78);
   return (
     <View style={{ flex: 1, backgroundColor: t.canvas }}>
+      <Glow height={260} strength={0.6} />
       <ScreenHeader title="Starred" subtitle={items.length ? `${items.length}${hasMore ? "+" : ""} items` : undefined} />
       <View style={{ flex: 1 }} onLayout={(e) => setWidth(e.nativeEvent.layout.width)}>
         {loading && items.length === 0 ? (
@@ -229,7 +231,7 @@ function StarredView() {
                   onOpenImage={actions.openImage}
                   header={
                     <Touchable onPress={() => open.chat(item.chat_id, item.id)} style={styles.starHeader} hoverStyle={{ opacity: 0.7 }}>
-                      <AppText variant="caption" tone="muted">
+                      <AppText variant="label" tone="accent">
                         {chat ? `${chat.emoji ? chat.emoji + " " : ""}${chat.title}` : "Chat"} · {relativeTime(item.created_at)}
                       </AppText>
                       <Icon name="chevronRight" size={12} color={t.textFaint} />

@@ -8,7 +8,7 @@ import { ChatPickerList } from "@/components/chat-picker";
 import { Composer } from "@/components/chat/composer";
 import { Icon } from "@/components/icon";
 import { useToast } from "@/components/overlay";
-import { AppText, ChatAvatar, IconButton, Spinner, Touchable } from "@/components/ui";
+import { AppText, BrandMark, ChatAvatar, Glow, IconButton, Spinner, Touchable } from "@/components/ui";
 import { Radius, Spacing } from "@/constants/theme";
 import { useChats } from "@/hooks/use-chats";
 import { useDropZone } from "@/hooks/use-drop-zone";
@@ -71,7 +71,8 @@ function QuickSendInner() {
   }
 
   return (
-    <View ref={rootRef} style={[styles.root, { backgroundColor: t.surface }]}>
+    <View ref={rootRef} style={[styles.root, { backgroundColor: t.background }]}>
+      <Glow height={200} strength={0.7} />
       <View style={[styles.bar, { borderBottomColor: t.border }]}>
         <Touchable onPress={() => setPicking((p) => !p)} style={styles.chatButton} accessibilityRole="button" accessibilityLabel="Choose chat">
           {chat ? <ChatAvatar emoji={chat.emoji} color={chat.color} title={chat.title} size={28} /> : null}
@@ -81,7 +82,7 @@ function QuickSendInner() {
           <Icon name="chevronDown" size={18} color={t.textMuted} />
         </Touchable>
         <View style={{ flex: 1 }} />
-        <AppText variant="caption" tone="faint">
+        <AppText variant="label" tone="faint">
           Esc to close
         </AppText>
         <IconButton icon="close" label="Close" onPress={closeQuickSend} size={18} />
@@ -93,7 +94,7 @@ function QuickSendInner() {
       ) : (
         <>
           <View style={styles.hint}>
-            <Icon name="inbox" size={22} color={t.textFaint} />
+            <BrandMark size={26} />
             <AppText variant="small" tone="faint" style={{ textAlign: "center" }}>
               Type, paste an image or drop files. Enter sends to {chat?.title ?? "the chat"}.
             </AppText>

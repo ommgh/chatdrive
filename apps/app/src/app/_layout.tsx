@@ -1,3 +1,7 @@
+import { GeistMono_400Regular, GeistMono_500Medium } from "@expo-google-fonts/geist-mono";
+import { InstrumentSerif_400Regular, InstrumentSerif_400Regular_Italic } from "@expo-google-fonts/instrument-serif";
+import { Inter_400Regular, Inter_500Medium, Inter_600SemiBold, Inter_700Bold } from "@expo-google-fonts/inter";
+import { useFonts } from "expo-font";
 import { DarkTheme, DefaultTheme, Stack, ThemeProvider } from "expo-router";
 import * as SplashScreen from "expo-splash-screen";
 import { StatusBar } from "expo-status-bar";
@@ -25,6 +29,19 @@ export const unstable_settings = {
 };
 
 export default function RootLayout() {
+  // Brand fonts (see constants/theme.ts Fonts). Rendering waits for them so text never reflows;
+  // if loading fails the system fonts are used.
+  const [fontsLoaded, fontError] = useFonts({
+    InstrumentSerif_400Regular,
+    InstrumentSerif_400Regular_Italic,
+    Inter_400Regular,
+    Inter_500Medium,
+    Inter_600SemiBold,
+    Inter_700Bold,
+    GeistMono_400Regular,
+    GeistMono_500Medium,
+  });
+  if (!fontsLoaded && !fontError) return null;
   return (
     <Providers>
       <RootNavigator />

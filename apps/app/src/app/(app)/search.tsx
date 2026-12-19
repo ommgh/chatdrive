@@ -6,8 +6,8 @@ import { FlatList, Platform, ScrollView, StyleSheet, Text, View } from "react-na
 import { itemFilename, kindIcon, linkMeta, relativeTime, snippetParts } from "@/components/format";
 import { Icon } from "@/components/icon";
 import { ScreenHeader } from "@/components/screen-header";
-import { AppText, ChatAvatar, Chip, EmptyState, Field, Spinner, textStyles, Touchable } from "@/components/ui";
-import { Radius, Spacing } from "@/constants/theme";
+import { AppText, ChatAvatar, Chip, EmptyState, Field, Glow, Spinner, textStyles, Touchable } from "@/components/ui";
+import { Radius, Spacing, Fonts } from "@/constants/theme";
 import { useChat } from "@/hooks/use-chats";
 import { useOpen } from "@/hooks/use-navigation-helpers";
 import { useSearch } from "@/hooks/use-search";
@@ -32,7 +32,8 @@ export default function SearchScreen() {
   const { results: shown, loading, query: q } = useSearch(query, kinds, scope?.id);
 
   return (
-    <View style={{ flex: 1, backgroundColor: t.surface }}>
+    <View style={{ flex: 1, backgroundColor: t.background }}>
+      <Glow height={300} strength={0.7} />
       <ScreenHeader title="Search" />
       <View style={styles.controls}>
         <Field
@@ -85,19 +86,19 @@ function ResultRow({ result, onPress }: { result: SearchResult; onPress: () => v
       <ChatAvatar emoji={chat.emoji} color={chat.color} title={chat.title} size={36} />
       <View style={{ flex: 1, minWidth: 0, gap: 2 }}>
         <View style={styles.rowTop}>
-          <Icon name={kindIcon(item.kind)} size={13} color={t.textFaint} />
+          <Icon name={kindIcon(item.kind)} size={13} color={t.accent} />
           <AppText variant="smallStrong" tone="muted" numberOfLines={1} style={{ flexShrink: 1 }}>
             {chat.title}
           </AppText>
           <View style={{ flex: 1 }} />
-          <AppText variant="caption" tone="faint">
+          <AppText variant="label" tone="faint" style={{ letterSpacing: 0.6 }}>
             {relativeTime(item.created_at)}
           </AppText>
         </View>
         <Text style={[textStyles.body, { color: t.text }]} numberOfLines={Platform.OS === "web" ? 3 : 2}>
           {parts.map((p, i) =>
             p.match ? (
-              <Text key={i} style={{ backgroundColor: t.highlight, fontWeight: "600", borderRadius: 3 }}>
+              <Text key={i} style={{ backgroundColor: t.highlight, fontFamily: Fonts.sansSemiBold, borderRadius: 3 }}>
                 {p.text}
               </Text>
             ) : (
@@ -113,6 +114,6 @@ function ResultRow({ result, onPress }: { result: SearchResult; onPress: () => v
 const styles = StyleSheet.create({
   controls: { paddingHorizontal: Spacing.lg, paddingTop: Spacing.md, gap: Spacing.md },
   chips: { gap: 8, paddingBottom: Spacing.sm },
-  row: { flexDirection: "row", gap: Spacing.md, padding: Spacing.md, borderRadius: Radius.md, alignItems: "flex-start" },
+  row: { flexDirection: "row", gap: Spacing.md, padding: Spacing.md, borderRadius: Radius.lg, alignItems: "flex-start" },
   rowTop: { flexDirection: "row", alignItems: "center", gap: 6 },
 });

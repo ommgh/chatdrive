@@ -6,8 +6,8 @@ import { relativeTime } from "@/components/format";
 import { Icon, type IconName } from "@/components/icon";
 import { ConfirmDialog, useToast } from "@/components/overlay";
 import { ScreenHeader } from "@/components/screen-header";
-import { describeSync } from "@/components/sync-indicator";
-import { AppText, Button, Divider } from "@/components/ui";
+import { describeSync, SyncIndicator } from "@/components/sync-indicator";
+import { AppText, BrandGradient, BrandMark, Button, Divider, Glow } from "@/components/ui";
 import { Radius, Spacing } from "@/constants/theme";
 import { useSyncStatus } from "@/hooks/use-sync-status";
 import { useTheme } from "@/hooks/use-theme";
@@ -30,9 +30,23 @@ export default function Settings() {
     <View style={{ flex: 1, backgroundColor: t.background }}>
       <ScreenHeader title="Settings" />
       <ScrollView contentContainerStyle={styles.scroll}>
-        <Section title="Account">
-          <Row icon="person" label={auth.user?.name || "Signed in"} value={auth.user?.email ?? ""} />
-        </Section>
+        <View style={[styles.account, { backgroundColor: t.surface, borderColor: t.border }]}>
+          <Glow height={140} strength={0.9} />
+          <BrandGradient style={styles.avatar}>
+            <AppText variant="title" tone="onAccent" style={{ fontSize: 30, lineHeight: 36 }}>
+              {(auth.user?.name || auth.user?.email || "?").trim()[0]?.toUpperCase()}
+            </AppText>
+          </BrandGradient>
+          <View style={{ flex: 1, minWidth: 0, gap: 2 }}>
+            <AppText variant="heading" numberOfLines={1}>
+              {auth.user?.name || "Signed in"}
+            </AppText>
+            <AppText variant="small" tone="muted" numberOfLines={1}>
+              {auth.user?.email ?? ""}
+            </AppText>
+          </View>
+          <SyncIndicator compact />
+        </View>
 
         <Section title="Sync">
           <Row icon={sync.icon} label="Status" value={sync.label} />
@@ -86,9 +100,12 @@ export default function Settings() {
         </Section>
 
         <Button title="Sign out" icon="signOut" variant="secondary" onPress={() => setConfirmSignOut(true)} style={{ marginTop: Spacing.sm }} />
-        <AppText variant="caption" tone="faint" style={{ textAlign: "center", marginTop: Spacing.lg }}>
-          Chat Drive {Constants.expoConfig?.version ?? ""} · {Platform.OS}
-        </AppText>
+        <View style={styles.footer}>
+          <BrandMark size={20} />
+          <AppText variant="label" tone="faint">
+            {`Chat Drive ${Constants.expoConfig?.version ?? ""} · ${Platform.OS}`}
+          </AppText>
+        </View>
       </ScrollView>
       <ConfirmDialog
         visible={confirmSignOut}
@@ -110,7 +127,7 @@ function Section({ title, children }: { title: string; children: ReactNode }) {
   const t = useTheme();
   return (
     <View style={{ gap: Spacing.sm }}>
-      <AppText variant="smallStrong" tone="muted" style={{ paddingHorizontal: 4, textTransform: "uppercase", letterSpacing: 0.5 }}>
+      <AppText variant="label" tone="faint" style={{ paddingHorizontal: 6 }}>
         {title}
       </AppText>
       <View style={[styles.card, { backgroundColor: t.surface, borderColor: t.border }]}>{children}</View>
@@ -122,7 +139,9 @@ function Row({ icon, label, value, danger }: { icon: IconName; label: string; va
   const t = useTheme();
   return (
     <View style={styles.row}>
-      <Icon name={icon} size={18} color={danger ? t.danger : t.textMuted} />
+      <View style={[styles.rowIcon, { backgroundColor: danger ? t.dangerSoft : t.accentSoft }]}>
+        <Icon name={icon} size={16} color={danger ? t.danger : t.accent} />
+      </View>
       <AppText style={{ flex: 1 }}>{label}</AppText>
       <AppText tone={danger ? "danger" : "muted"} numberOfLines={2} style={{ flexShrink: 1, textAlign: "right" }}>
         {value}
@@ -134,7 +153,11 @@ function Row({ icon, label, value, danger }: { icon: IconName; label: string; va
 const styles = StyleSheet.create({
   scroll: { padding: Spacing.lg, gap: Spacing.xl, maxWidth: 640, width: "100%", alignSelf: "center", paddingBottom: 48 },
   card: { borderRadius: Radius.lg, borderWidth: StyleSheet.hairlineWidth, overflow: "hidden" },
-  row: { flexDirection: "row", alignItems: "center", gap: Spacing.md, paddingHorizontal: Spacing.lg, paddingVertical: 13 },
-  divider: { marginLeft: 46 },
+  row: { flexDirection: "row", alignItems: "center", gap: Spacing.md, paddingHorizontal: Spacing.lg, paddingVertical: 11 },
+  divider: { marginLeft: 60 },
+  rowIcon: { width: 30, height: 30, borderRadius: 10, alignItems: "center", justifyContent: "center" },
+  account: { flexDirection: "row", alignItems: "center", gap: Spacing.md, padding: Spacing.lg, borderRadius: Radius.xl, borderWidth: StyleSheet.hairlineWidth, overflow: "hidden" },
+  avatar: { width: 56, height: 56, borderRadius: 19, alignItems: "center", justifyContent: "center" },
+  footer: { flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 8, marginTop: Spacing.lg },
   actions: { flexDirection: "row", padding: Spacing.md, paddingTop: Spacing.xs },
 });

@@ -49,7 +49,7 @@ export default function ShareScreen() {
 
   if (!p) {
     return (
-      <View style={{ flex: 1, backgroundColor: t.surface }}>
+      <View style={{ flex: 1, backgroundColor: t.background }}>
         <ScreenHeader title="Share" />
         <EmptyState icon="share" title="Nothing to share" message="Share something from another app to save it here." />
       </View>
@@ -57,7 +57,7 @@ export default function ShareScreen() {
   }
 
   return (
-    <View style={{ flex: 1, backgroundColor: t.surface }}>
+    <View style={{ flex: 1, backgroundColor: t.background }}>
       <ScreenHeader title="Save to…" showBack={false} right={<IconButton icon="close" label="Cancel" onPress={cancel} color={t.text} />} />
       <View style={[styles.preview, { backgroundColor: t.surfaceAlt }]}>
         <ScrollView style={{ maxHeight: 160 }} contentContainerStyle={{ gap: 8 }}>

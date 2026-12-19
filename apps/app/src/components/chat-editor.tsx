@@ -86,7 +86,7 @@ export function ChatEditorSheet({
         </View>
 
         <View style={{ gap: Spacing.sm }}>
-          <AppText variant="smallStrong" tone="muted">
+          <AppText variant="label" tone="faint">
             Emoji
           </AppText>
           <View style={styles.wrap}>
@@ -95,7 +95,7 @@ export function ChatEditorSheet({
               accessibilityLabel="No emoji"
               style={[styles.emojiCell, { backgroundColor: emoji === null ? t.accentSoft : t.surfaceAlt, borderColor: emoji === null ? t.accent : "transparent" }]}
             >
-              <AppText variant="smallStrong" tone="muted">
+              <AppText variant="smallStrong" tone="muted" style={{ fontFamily: "InstrumentSerif_400Regular", fontSize: 20 }}>
                 Aa
               </AppText>
             </Touchable>
@@ -113,7 +113,7 @@ export function ChatEditorSheet({
         </View>
 
         <View style={{ gap: Spacing.sm }}>
-          <AppText variant="smallStrong" tone="muted">
+          <AppText variant="label" tone="faint">
             Colour
           </AppText>
           <View style={styles.wrap}>

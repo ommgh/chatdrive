@@ -1,9 +1,12 @@
 {
   "name": "@chatdrive/app",
-  "version": "1.0.0",
+  "version": "0.2.0",
   "main": "expo-router/entry",
   "dependencies": {
     "@chatdrive/core": "workspace:*",
+    "@expo-google-fonts/geist-mono": "^0.4.3",
+    "@expo-google-fonts/instrument-serif": "^0.4.1",
+    "@expo-google-fonts/inter": "^0.4.3",
     "@expo/ui": "~58.2.0",
     "@noble/hashes": "^2.5.1",
     "expo": "~58.1.4",
@@ -19,6 +22,7 @@
     "expo-image": "~58.0.19",
     "expo-image-manipulator": "~58.0.16",
     "expo-image-picker": "~58.0.10",
+    "expo-linear-gradient": "~58.0.4",
     "expo-linking": "~58.0.17",
     "expo-network": "~58.0.6",
     "expo-router": "~58.1.1",

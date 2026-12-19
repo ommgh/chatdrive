@@ -11,7 +11,7 @@ import { Icon } from "@/components/icon";
 import type { MenuAnchor } from "@/components/overlay";
 import { SyncIndicator } from "@/components/sync-indicator";
 import { contextMenuProps } from "@/components/web-events";
-import { AppText, ChatAvatar, Chip, EmptyState, IconButton, Spinner, Touchable } from "@/components/ui";
+import { AppText, BrandGradient, BrandMark, ChatAvatar, Chip, EmptyState, Glow, IconButton, Spinner, Touchable } from "@/components/ui";
 import { Radius, Spacing } from "@/constants/theme";
 import { useChats } from "@/hooks/use-chats";
 import { useOpen } from "@/hooks/use-navigation-helpers";
@@ -31,11 +31,19 @@ export function ChatListPane() {
 
   const header = (
     <View style={[styles.header, { paddingTop: insets.top + (Platform.OS === "web" ? 14 : 8) }]}>
-      <View style={{ flex: 1, gap: 2 }}>
-        <AppText variant="title" style={{ fontSize: wide ? 22 : 26 }}>
-          Chat Drive
-        </AppText>
-        <SyncIndicator />
+      <View style={{ flex: 1, gap: 4 }}>
+        <View style={styles.brandRow}>
+          <BrandMark size={18} />
+          <AppText variant="label" tone="muted">
+            Chat Drive
+          </AppText>
+        </View>
+        <View style={styles.titleRow}>
+          <AppText variant="title" style={{ fontSize: wide ? 30 : 36, lineHeight: wide ? 36 : 42 }}>
+            Chats
+          </AppText>
+          <SyncIndicator compact />
+        </View>
       </View>
       <IconButton icon="search" label="Search" onPress={() => open.search()} color={t.text} />
       <IconButton icon="settings" label="Settings" onPress={() => open.settings()} color={t.text} />
@@ -53,9 +61,15 @@ export function ChatListPane() {
   );
 
   return (
-    <View style={{ flex: 1, backgroundColor: t.surface }}>
+    <View style={{ flex: 1, backgroundColor: t.background }}>
+      <Glow height={260} strength={0.8} />
       {header}
       {shortcuts}
+      {chats.length > 0 ? (
+        <AppText variant="label" tone="faint" style={styles.section}>
+          {`All chats · ${chats.length}`}
+        </AppText>
+      ) : null}
       {loading && chats.length === 0 ? (
         <Spinner style={{ marginTop: 40 }} />
       ) : chats.length === 0 ? (
@@ -85,9 +99,10 @@ export function ChatListPane() {
           onPress={() => setCreating(true)}
           accessibilityRole="button"
           accessibilityLabel="New chat"
-          hoverStyle={{ backgroundColor: t.accentPressed }}
-          style={[styles.fab, { backgroundColor: t.accent, bottom: insets.bottom + 20, shadowColor: t.shadow }]}
+          hoverStyle={{ opacity: 0.9 }}
+          style={[styles.fab, { bottom: insets.bottom + 20 }]}
         >
+          <BrandGradient style={[StyleSheet.absoluteFill, { borderRadius: 28 }]} />
           <Icon name="add" size={22} color={t.onAccent} />
           <AppText variant="bodyStrong" tone="onAccent">
             New chat
@@ -127,8 +142,11 @@ const ChatRow = memo(function ChatRow({
       accessibilityRole="button"
       accessibilityLabel={`${chat.title}${chat.pinned ? ", pinned" : ""}`}
       accessibilityState={{ selected }}
-      hoverStyle={{ backgroundColor: selected ? t.surfaceSelected : t.surfaceAlt }}
-      style={[styles.row, selected && { backgroundColor: t.surfaceSelected }]}
+      hoverStyle={{ backgroundColor: selected ? t.surface : t.surfaceAlt }}
+      style={[
+        styles.row,
+        selected && { backgroundColor: t.surface, borderColor: t.border, shadowColor: t.shadow, shadowOpacity: 1, shadowRadius: 12, shadowOffset: { width: 0, height: 4 }, elevation: 1 },
+      ]}
       {...contextMenuProps(onMenu)}
     >
       <ChatAvatar emoji={chat.emoji} color={chat.color} title={chat.title} />
@@ -137,9 +155,9 @@ const ChatRow = memo(function ChatRow({
           <AppText variant="bodyStrong" numberOfLines={1} style={{ flexShrink: 1 }}>
             {chat.title}
           </AppText>
-          {chat.pinned ? <Icon name="pin" size={13} color={t.textFaint} /> : null}
+          {chat.pinned ? <Icon name="pin" size={13} color={t.accent} /> : null}
           <View style={{ flex: 1 }} />
-          <AppText variant="caption" tone="faint">
+          <AppText variant="label" tone="faint" style={{ letterSpacing: 0.6 }}>
             {relativeTime(chat.last_activity_at)}
           </AppText>
         </View>
@@ -160,29 +178,35 @@ const styles = StyleSheet.create({
     paddingRight: Spacing.sm,
     paddingBottom: Spacing.sm,
   },
-  shortcuts: { gap: 8, paddingHorizontal: Spacing.lg, paddingBottom: Spacing.md, paddingTop: 4 },
+  brandRow: { flexDirection: "row", alignItems: "center", gap: 8 },
+  titleRow: { flexDirection: "row", alignItems: "center", gap: 10 },
+  section: { paddingHorizontal: Spacing.lg + 4, paddingBottom: 6 },
+  shortcuts: { gap: 8, paddingHorizontal: Spacing.lg, paddingBottom: Spacing.lg, paddingTop: 8 },
   row: {
     flexDirection: "row",
     alignItems: "center",
     gap: Spacing.md,
     paddingHorizontal: Spacing.md,
-    paddingVertical: 10,
-    borderRadius: Radius.md,
+    paddingVertical: 11,
+    borderRadius: Radius.lg,
+    borderWidth: 1,
+    borderColor: "transparent",
   },
   rowBody: { flex: 1, minWidth: 0, gap: 2 },
   rowTop: { flexDirection: "row", alignItems: "center", gap: 6 },
   fab: {
     position: "absolute",
     right: 20,
-    height: 52,
-    paddingHorizontal: 20,
-    borderRadius: 26,
+    height: 56,
+    paddingHorizontal: 22,
+    borderRadius: 28,
     flexDirection: "row",
     alignItems: "center",
     gap: 8,
-    shadowOpacity: 1,
-    shadowRadius: 16,
-    shadowOffset: { width: 0, height: 6 },
-    elevation: 6,
+    shadowColor: "#7A45F0",
+    shadowOpacity: 0.4,
+    shadowRadius: 20,
+    shadowOffset: { width: 0, height: 8 },
+    elevation: 8,
   },
 });

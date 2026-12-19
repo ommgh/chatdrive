@@ -8,11 +8,10 @@ import { Composer } from "@/components/chat/composer";
 import { useItemActions } from "@/components/chat/item-actions";
 import { ItemBubble } from "@/components/chat/item-bubble";
 import { dayLabel, sameDay } from "@/components/format";
-import { Icon } from "@/components/icon";
 import type { MenuAnchor } from "@/components/overlay";
 import { ScreenHeader } from "@/components/screen-header";
 import { SyncIndicator } from "@/components/sync-indicator";
-import { AppText, ChatAvatar, EmptyState, IconButton, Spinner } from "@/components/ui";
+import { AppBadge, AppText, ChatAvatar, EmptyState, Glow, IconButton, Spinner } from "@/components/ui";
 import { anchorFromPress } from "@/components/web-events";
 import { ChatMaxWidth, Radius } from "@/constants/theme";
 import { useChat } from "@/hooks/use-chats";
@@ -87,6 +86,7 @@ export function ChatView({ chatId, focusItemId }: { chatId: Id; focusItemId?: Id
 
   return (
     <View ref={rootRef} style={{ flex: 1, backgroundColor: t.canvas }}>
+      <Glow height={260} strength={0.5} from="bottom" />
       <ScreenHeader
         left={chat ? <ChatAvatar emoji={chat.emoji} color={chat.color} title={chat.title} size={38} /> : null}
         title={chat?.title ?? " "}
@@ -161,8 +161,8 @@ export function ChatView({ chatId, focusItemId }: { chatId: Id; focusItemId?: Id
       {dragging ? (
         <View pointerEvents="none" style={[StyleSheet.absoluteFill, styles.dropOverlay, { backgroundColor: t.overlay }]}>
           <View style={[styles.dropCard, { backgroundColor: t.surface, borderColor: t.accent }]}>
-            <Icon name="upload" size={34} color={t.accent} />
-            <AppText variant="heading">Drop to add to {chat?.title ?? "this chat"}</AppText>
+            <AppBadge size={64} />
+            <AppText variant="title" style={{ textAlign: "center" }}>Drop to add to {chat?.title ?? "this chat"}</AppText>
             <AppText tone="muted">Original quality, any size.</AppText>
           </View>
         </View>
@@ -179,7 +179,7 @@ function DaySeparator({ label }: { label: string }) {
   return (
     <View style={styles.day}>
       <View style={[styles.dayPill, { backgroundColor: t.surface, borderColor: t.border }]}>
-        <AppText variant="caption" tone="muted">
+        <AppText variant="label" tone="muted" style={{ letterSpacing: 1 }}>
           {label}
         </AppText>
       </View>
@@ -190,7 +190,7 @@ function DaySeparator({ label }: { label: string }) {
 const styles = StyleSheet.create({
   listContent: { paddingVertical: 10, width: "100%", alignSelf: "center" },
   day: { alignItems: "center", marginTop: 18, marginBottom: 6 },
-  dayPill: { paddingHorizontal: 12, paddingVertical: 4, borderRadius: Radius.pill, borderWidth: StyleSheet.hairlineWidth },
+  dayPill: { paddingHorizontal: 12, paddingVertical: 5, borderRadius: Radius.pill, borderWidth: 1 },
   dropOverlay: { alignItems: "center", justifyContent: "center", padding: 24 },
   dropCard: {
     alignItems: "center",

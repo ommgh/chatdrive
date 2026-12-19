@@ -32,7 +32,7 @@ export function ScreenHeader({
         styles.header,
         {
           paddingTop: insets.top + (Platform.OS === "web" ? 10 : 6),
-          backgroundColor: t.surface,
+          backgroundColor: "transparent",
           borderBottomColor: t.border,
           paddingLeft: back ? 6 : 16,
         },
@@ -42,12 +42,12 @@ export function ScreenHeader({
       {left}
       <View style={styles.titleWrap}>
         {title ? (
-          <AppText variant="heading" numberOfLines={1}>
+          <AppText variant="title" numberOfLines={1} style={{ fontSize: 24, lineHeight: 30 }}>
             {title}
           </AppText>
         ) : null}
         {typeof subtitle === "string" ? (
-          <AppText variant="caption" tone="faint" numberOfLines={1}>
+          <AppText variant="label" tone="faint" numberOfLines={1} style={{ letterSpacing: 0.9 }}>
             {subtitle}
           </AppText>
         ) : (

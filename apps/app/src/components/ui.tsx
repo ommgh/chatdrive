@@ -1,4 +1,6 @@
 // Small building blocks shared by every screen.
+import { Image } from "expo-image";
+import { LinearGradient } from "expo-linear-gradient";
 import { forwardRef, useState, type ReactNode } from "react";
 import {
   ActivityIndicator,
@@ -26,7 +28,21 @@ import { useTheme } from "@/hooks/use-theme";
 // Text
 // ---------------------------------------------------------------------------
 
-type TextVariant = "title" | "heading" | "body" | "bodyStrong" | "small" | "smallStrong" | "caption" | "mono";
+/**
+ * display/title: editorial serif (screen titles, heroes). heading..caption: Inter.
+ * label: tiny uppercase Geist Mono, for section labels and metadata ("SYNCED · 3 CHATS").
+ */
+type TextVariant =
+  | "display"
+  | "title"
+  | "heading"
+  | "body"
+  | "bodyStrong"
+  | "small"
+  | "smallStrong"
+  | "caption"
+  | "label"
+  | "mono";
 type TextTone = "default" | "muted" | "faint" | "accent" | "danger" | "onAccent";
 
 export function AppText({
@@ -57,15 +73,105 @@ function toneColor(t: Palette, tone: TextTone): string {
 }
 
 export const textStyles = StyleSheet.create({
-  title: { fontFamily: Fonts.sans, fontSize: 26, lineHeight: 32, fontWeight: "700", letterSpacing: -0.4 },
-  heading: { fontFamily: Fonts.sans, fontSize: 18, lineHeight: 24, fontWeight: "600", letterSpacing: -0.2 },
-  body: { fontFamily: Fonts.sans, fontSize: 15, lineHeight: 21 },
-  bodyStrong: { fontFamily: Fonts.sans, fontSize: 15, lineHeight: 21, fontWeight: "600" },
+  display: { fontFamily: Fonts.display, fontSize: 44, lineHeight: 48, letterSpacing: -0.9 },
+  title: { fontFamily: Fonts.display, fontSize: 32, lineHeight: 38, letterSpacing: -0.5 },
+  heading: { fontFamily: Fonts.sansSemiBold, fontSize: 17, lineHeight: 22, letterSpacing: -0.25 },
+  body: { fontFamily: Fonts.sans, fontSize: 15, lineHeight: 22, letterSpacing: -0.1 },
+  bodyStrong: { fontFamily: Fonts.sansSemiBold, fontSize: 15, lineHeight: 22, letterSpacing: -0.15 },
   small: { fontFamily: Fonts.sans, fontSize: 13, lineHeight: 18 },
-  smallStrong: { fontFamily: Fonts.sans, fontSize: 13, lineHeight: 18, fontWeight: "600" },
-  caption: { fontFamily: Fonts.sans, fontSize: 11, lineHeight: 14, fontWeight: "500" },
+  smallStrong: { fontFamily: Fonts.sansMedium, fontSize: 13, lineHeight: 18 },
+  caption: { fontFamily: Fonts.sansMedium, fontSize: 11.5, lineHeight: 15 },
+  label: { fontFamily: Fonts.monoMedium, fontSize: 10.5, lineHeight: 14, letterSpacing: 1.2, textTransform: "uppercase" },
   mono: { fontFamily: Fonts.mono, fontSize: 13, lineHeight: 18 },
 });
+
+// ---------------------------------------------------------------------------
+// Brand
+// ---------------------------------------------------------------------------
+
+/** Violet → indigo fill (primary buttons, send, app badge). */
+export function BrandGradient({ style, children, angle = "diagonal" }: { style?: StyleProp<ViewStyle>; children?: ReactNode; angle?: "diagonal" | "vertical" }) {
+  const t = useTheme();
+  return (
+    <LinearGradient
+      colors={t.gradient}
+      start={angle === "vertical" ? { x: 0.5, y: 0 } : { x: 0, y: 0 }}
+      end={angle === "vertical" ? { x: 0.5, y: 1 } : { x: 1, y: 1 }}
+      style={style}
+    >
+      {children}
+    </LinearGradient>
+  );
+}
+
+/** Soft violet haze that fades out from one edge; put it absolutely behind hero content. */
+export function Glow({
+  height = 320,
+  style,
+  strength = 1,
+  from = "top",
+}: {
+  height?: number;
+  style?: StyleProp<ViewStyle>;
+  strength?: number;
+  from?: "top" | "bottom";
+}) {
+  const t = useTheme();
+  const a = t.scheme === "dark" ? 0.34 * strength : 0.2 * strength;
+  const stops = [`rgba(138, 68, 242, ${a})`, `rgba(122, 90, 244, ${a * 0.4})`, "rgba(138, 68, 242, 0)"] as const;
+  return (
+    <LinearGradient
+      pointerEvents="none"
+      colors={from === "top" ? stops : ([stops[2], stops[1], stops[0]] as const)}
+      locations={from === "top" ? [0, 0.45, 1] : [0, 0.55, 1]}
+      style={[{ position: "absolute", left: 0, right: 0, height }, from === "top" ? { top: 0 } : { bottom: 0 }, style]}
+    />
+  );
+}
+
+const MARK = {
+  white: require("../../assets/images/mark-white.png"),
+  violet: require("../../assets/images/mark-violet.png"),
+};
+
+/** The Chat Drive mark (a folder that is also a chat bubble). */
+export function BrandMark({ size = 24, tone = "violet" }: { size?: number; tone?: "violet" | "white" }) {
+  return <Image source={MARK[tone]} style={{ width: size, height: size * 0.8667 }} contentFit="contain" accessibilityIgnoresInvertColors />;
+}
+
+/** The app icon: the mark on a glowing violet squircle. */
+export function AppBadge({ size = 56 }: { size?: number }) {
+  const t = useTheme();
+  return (
+    <View
+      style={{
+        borderRadius: size * 0.3,
+        shadowColor: "#7A45F0",
+        shadowOpacity: t.scheme === "dark" ? 0.5 : 0.35,
+        shadowRadius: size * 0.4,
+        shadowOffset: { width: 0, height: size * 0.16 },
+        elevation: 8,
+      }}
+    >
+      <BrandGradient style={{ width: size, height: size, borderRadius: size * 0.3, alignItems: "center", justifyContent: "center", overflow: "hidden" }}>
+        <BrandMark size={size * 0.56} tone="white" />
+      </BrandGradient>
+    </View>
+  );
+}
+
+/** Small uppercase mono label with a dot, e.g. "• EVERYTHING YOU SEND YOURSELF". */
+export function Eyebrow({ children, tone = "muted", style }: { children: ReactNode; tone?: TextTone; style?: StyleProp<ViewStyle> }) {
+  const t = useTheme();
+  return (
+    <View style={[{ flexDirection: "row", alignItems: "center", gap: 8 }, style]}>
+      <View style={{ width: 6, height: 6, borderRadius: 3, backgroundColor: tone === "onAccent" ? t.onAccent : t.accent }} />
+      <AppText variant="label" tone={tone}>
+        {children}
+      </AppText>
+    </View>
+  );
+}
 
 // ---------------------------------------------------------------------------
 // Pressables
@@ -121,19 +227,20 @@ export function IconButton({
   style?: StyleProp<ViewStyle>;
 }) {
   const t = useTheme();
-  const bg = variant === "filled" ? (disabled ? t.surfaceAlt : t.accent) : variant === "soft" ? t.surfaceAlt : "transparent";
-  const fg = color ?? (variant === "filled" ? (disabled ? t.textFaint : t.onAccent) : t.textMuted);
   const dim = size + 18;
+  const fg = color ?? (variant === "filled" ? (disabled ? t.textFaint : t.onAccent) : t.textMuted);
+  const shape: ViewStyle = { width: dim, height: dim, borderRadius: dim / 2, alignItems: "center", justifyContent: "center", overflow: "hidden" };
   return (
     <Touchable
       accessibilityRole="button"
       accessibilityLabel={label}
       onPress={onPress}
       disabled={disabled}
-      hoverStyle={variant === "filled" ? { backgroundColor: t.accentPressed } : { backgroundColor: t.surfaceAlt }}
-      style={[{ width: dim, height: dim, borderRadius: dim / 2, alignItems: "center", justifyContent: "center", backgroundColor: bg }, style]}
+      hoverStyle={variant === "filled" ? { opacity: 0.88 } : { backgroundColor: t.surfaceAlt }}
+      style={[shape, { backgroundColor: variant === "soft" ? t.surfaceAlt : variant === "filled" && disabled ? t.surfaceAlt : "transparent" }, style]}
       {...(Platform.OS === "web" ? ({ title: label } as object) : null)}
     >
+      {variant === "filled" && !disabled ? <BrandGradient style={StyleSheet.absoluteFill} /> : null}
       <Icon name={icon} size={size} color={fg} />
     </Touchable>
   );
@@ -158,24 +265,27 @@ export function Button({
 }) {
   const t = useTheme();
   const palette = {
-    primary: { bg: t.accent, fg: t.onAccent, hover: t.accentPressed },
-    secondary: { bg: t.surfaceAlt, fg: t.text, hover: t.border },
-    danger: { bg: t.danger, fg: "#fff", hover: t.danger },
-    ghost: { bg: "transparent", fg: t.accent, hover: t.surfaceAlt },
+    primary: { bg: "transparent", fg: t.onAccent, hover: { opacity: 0.9 } as ViewStyle, border: "transparent" },
+    secondary: { bg: t.surface, fg: t.text, hover: { backgroundColor: t.surfaceAlt } as ViewStyle, border: t.border },
+    danger: { bg: t.dangerSoft, fg: t.danger, hover: { opacity: 0.85 } as ViewStyle, border: "transparent" },
+    ghost: { bg: "transparent", fg: t.accent, hover: { backgroundColor: t.accentSoft } as ViewStyle, border: "transparent" },
   }[variant];
   const off = disabled || loading;
+  const primary = variant === "primary";
   return (
     <Touchable
       accessibilityRole="button"
       onPress={onPress}
       disabled={off}
-      hoverStyle={{ backgroundColor: palette.hover }}
+      hoverStyle={palette.hover}
       style={[
         styles.button,
-        { backgroundColor: palette.bg, opacity: disabled ? 0.5 : 1 },
+        { backgroundColor: palette.bg, borderColor: palette.border, opacity: disabled ? 0.5 : 1 },
+        primary && { shadowColor: "#7A45F0", shadowOpacity: t.scheme === "dark" ? 0.45 : 0.3, shadowRadius: 16, shadowOffset: { width: 0, height: 6 }, elevation: 3 },
         style,
       ]}
     >
+      {primary ? <BrandGradient style={[StyleSheet.absoluteFill, { borderRadius: Radius.pill }]} /> : null}
       {loading ? (
         <ActivityIndicator size="small" color={palette.fg} />
       ) : (
@@ -200,19 +310,17 @@ export function Chip({
   icon?: IconName;
 }) {
   const t = useTheme();
+  const fg = selected ? t.onInk : t.textMuted;
   return (
     <Touchable
       onPress={onPress}
       accessibilityRole="button"
       accessibilityState={{ selected }}
-      hoverStyle={{ backgroundColor: selected ? t.accentPressed : t.border }}
-      style={[
-        styles.chip,
-        { backgroundColor: selected ? t.accent : t.surfaceAlt },
-      ]}
+      hoverStyle={selected ? { opacity: 0.88 } : { backgroundColor: t.surfaceAlt }}
+      style={[styles.chip, { backgroundColor: selected ? t.ink : t.surface, borderColor: selected ? t.ink : t.border }]}
     >
-      {icon ? <Icon name={icon} size={15} color={selected ? t.onAccent : t.textMuted} /> : null}
-      <Text style={[textStyles.smallStrong, { color: selected ? t.onAccent : t.textMuted }]}>{label}</Text>
+      {icon ? <Icon name={icon} size={14} color={selected ? t.onInk : t.accent} /> : null}
+      <Text style={[textStyles.smallStrong, { color: fg }]}>{label}</Text>
     </Touchable>
   );
 }
@@ -229,14 +337,16 @@ export const Field = forwardRef<TextInputInstance, TextInputProps & { icon?: Ico
       <View
         style={[
           styles.field,
-          { backgroundColor: t.surfaceAlt, borderColor: focused ? t.accent : "transparent" },
+          { backgroundColor: t.surface, borderColor: focused ? t.accent : t.border },
+          focused && Platform.OS === "web" && ({ boxShadow: `0 0 0 4px ${t.glow}` } as ViewStyle),
           containerStyle,
         ]}
       >
-        {icon ? <Icon name={icon} size={18} color={t.textFaint} /> : null}
+        {icon ? <Icon name={icon} size={18} color={focused ? t.accent : t.textFaint} /> : null}
         <TextInput
           ref={ref}
           placeholderTextColor={t.textFaint}
+          selectionColor={t.accent}
           {...rest}
           onFocus={(e) => {
             setFocused(true);
@@ -275,18 +385,20 @@ export function ChatAvatar({
       style={{
         width: size,
         height: size,
-        borderRadius: size * 0.32,
-        backgroundColor: bg + (t.scheme === "dark" ? "40" : "24"),
+        borderRadius: size * 0.34,
+        backgroundColor: bg + (t.scheme === "dark" ? "33" : "1F"),
         alignItems: "center",
         justifyContent: "center",
-        borderWidth: StyleSheet.hairlineWidth,
-        borderColor: bg + "55",
+        borderWidth: 1,
+        borderColor: bg + (t.scheme === "dark" ? "55" : "33"),
       }}
     >
       {emoji ? (
-        <Text style={{ fontSize: size * 0.48, lineHeight: size * 0.62 }}>{emoji}</Text>
+        <Text style={{ fontSize: size * 0.46, lineHeight: size * 0.6 }}>{emoji}</Text>
       ) : (
-        <Text style={{ fontSize: size * 0.42, fontWeight: "700", color: bg }}>{(title.trim()[0] ?? "?").toUpperCase()}</Text>
+        <Text style={{ fontFamily: Fonts.display, fontSize: size * 0.56, lineHeight: size * 0.7, color: bg }}>
+          {(title.trim()[0] ?? "?").toUpperCase()}
+        </Text>
       )}
     </View>
   );
@@ -320,10 +432,11 @@ export function EmptyState({
   const t = useTheme();
   return (
     <View style={styles.empty}>
-      <View style={[styles.emptyIcon, { backgroundColor: t.accentSoft }]}>
-        <Icon name={icon} size={30} color={t.accent} />
+      <View style={[styles.emptyIcon, { backgroundColor: t.surface, borderColor: t.border, shadowColor: "#7A45F0" }]}>
+        <View style={[StyleSheet.absoluteFill, { borderRadius: 24, backgroundColor: t.accentSoft, opacity: 0.6 }]} />
+        <Icon name={icon} size={28} color={t.accent} />
       </View>
-      <AppText variant="heading" style={{ textAlign: "center" }}>
+      <AppText variant="title" style={{ textAlign: "center" }}>
         {title}
       </AppText>
       {message ? (
@@ -336,11 +449,18 @@ export function EmptyState({
   );
 }
 
+/** Rounded card on `surface` with a hairline border; the default container for grouped content. */
+export function Card({ children, style }: { children?: ReactNode; style?: StyleProp<ViewStyle> }) {
+  const t = useTheme();
+  return <View style={[styles.card, { backgroundColor: t.surface, borderColor: t.border }, style]}>{children}</View>;
+}
+
 const styles = StyleSheet.create({
   button: {
-    height: 44,
-    borderRadius: Radius.md,
-    paddingHorizontal: Spacing.lg,
+    height: 46,
+    borderRadius: Radius.pill,
+    borderWidth: 1,
+    paddingHorizontal: Spacing.xl,
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "center",
@@ -351,21 +471,22 @@ const styles = StyleSheet.create({
     alignItems: "center",
     gap: 6,
     height: 32,
-    paddingHorizontal: 12,
+    paddingHorizontal: 13,
     borderRadius: Radius.pill,
+    borderWidth: 1,
   },
   field: {
     flexDirection: "row",
     alignItems: "center",
     gap: Spacing.sm,
-    minHeight: 44,
+    minHeight: 46,
     borderRadius: Radius.md,
-    paddingHorizontal: Spacing.md,
-    borderWidth: 1.5,
+    paddingHorizontal: 14,
+    borderWidth: 1,
   },
   fieldInput: {
     flex: 1,
-    paddingVertical: 10,
+    paddingVertical: 11,
     minWidth: 0,
   },
   empty: {
@@ -376,11 +497,21 @@ const styles = StyleSheet.create({
     gap: Spacing.md,
   },
   emptyIcon: {
-    width: 64,
-    height: 64,
-    borderRadius: 22,
+    width: 68,
+    height: 68,
+    borderRadius: 24,
+    borderWidth: 1,
     alignItems: "center",
     justifyContent: "center",
-    marginBottom: Spacing.xs,
+    marginBottom: Spacing.sm,
+    shadowOpacity: 0.18,
+    shadowRadius: 24,
+    shadowOffset: { width: 0, height: 10 },
+    elevation: 2,
+  },
+  card: {
+    borderRadius: Radius.lg,
+    borderWidth: StyleSheet.hairlineWidth,
+    overflow: "hidden",
   },
 });

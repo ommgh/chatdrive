@@ -18,7 +18,7 @@ import { Icon } from "@/components/icon";
 import { ActionMenu, useToast, type MenuAction, type MenuAnchor } from "@/components/overlay";
 import { AppText, IconButton, textStyles } from "@/components/ui";
 import { anchorFromPress } from "@/components/web-events";
-import { Radius } from "@/constants/theme";
+import { ChatMaxWidth, Radius } from "@/constants/theme";
 import { localFileFromFile } from "@/hooks/use-drop-zone";
 import { useTheme } from "@/hooks/use-theme";
 import { useClient, useFiles, type FileSource, type LocalFile } from "@/lib/context";
@@ -50,6 +50,7 @@ export function Composer({
   const [height, setHeight] = useState(22);
   const [menu, setMenu] = useState<{ anchor: MenuAnchor | null } | null>(null);
   const [sending, setSending] = useState(false);
+  const [focused, setFocused] = useState(false);
   const inputRef = useRef<TextInputInstance>(null);
 
   const canSend = !!chatId && !sending && (text.trim().length > 0 || attachments.length > 0);
@@ -116,57 +117,63 @@ export function Composer({
   ];
 
   return (
-    <View
-      style={[
-        styles.wrap,
-        { backgroundColor: t.surface, borderTopColor: t.border, paddingBottom: compact ? 10 : Math.max(insets.bottom, 10) },
-      ]}
-    >
-      {attachments.length ? (
-        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.tray} keyboardShouldPersistTaps="handled">
-          {attachments.map((f, i) => (
-            <AttachmentChip key={`${f.uri}-${i}`} file={f} onRemove={() => setAttachments((prev) => prev.filter((_, j) => j !== i))} />
-          ))}
-        </ScrollView>
-      ) : null}
-      <View style={styles.row}>
-        <IconButton
-          icon="attach"
-          label="Attach"
-          onPress={(e) => setMenu({ anchor: anchorFromPress(e) })}
-          color={t.textMuted}
-          size={22}
-          disabled={!chatId}
-        />
-        <View style={[styles.inputBox, { backgroundColor: t.surfaceAlt }]}>
-          <TextInput
-            ref={inputRef}
-            value={text}
-            onChangeText={setText}
-            placeholder={attachments.length ? "Add a caption…" : placeholder}
-            placeholderTextColor={t.textFaint}
-            multiline
-            autoFocus={autoFocus}
-            onKeyPress={onKeyPress}
-            onContentSizeChange={(e) => setHeight(Math.min(160, Math.max(22, e.nativeEvent.contentSize.height)))}
-            style={[
-              textStyles.body,
-              styles.input,
-              { color: t.text },
-              Platform.OS === "web" ? { height } : null,
-            ]}
-            accessibilityLabel="Message"
-            submitBehavior="newline"
+    <View style={[styles.wrap, { paddingBottom: compact ? 10 : Math.max(insets.bottom, 12) }]}>
+      <View
+        style={[
+          styles.card,
+          { backgroundColor: t.surface, borderColor: focused ? t.accent + "66" : t.border, shadowColor: "#7A45F0", shadowOpacity: t.scheme === "dark" ? 0.3 : focused ? 0.16 : 0.08 },
+          Platform.OS === "web" && focused ? ({ boxShadow: `0 10px 36px ${t.glow}, 0 0 0 4px ${t.glow}` } as object) : null,
+        ]}
+      >
+        {attachments.length ? (
+          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.tray} keyboardShouldPersistTaps="handled">
+            {attachments.map((f, i) => (
+              <AttachmentChip key={`${f.uri}-${i}`} file={f} onRemove={() => setAttachments((prev) => prev.filter((_, j) => j !== i))} />
+            ))}
+          </ScrollView>
+        ) : null}
+        <View style={styles.row}>
+          <IconButton
+            icon="attach"
+            label="Attach"
+            onPress={(e) => setMenu({ anchor: anchorFromPress(e) })}
+            color={t.textMuted}
+            size={21}
+            disabled={!chatId}
+          />
+          <View style={styles.inputBox}>
+            <TextInput
+              ref={inputRef}
+              value={text}
+              onChangeText={setText}
+              placeholder={attachments.length ? "Add a caption…" : placeholder}
+              placeholderTextColor={t.textFaint}
+              selectionColor={t.accent}
+              multiline
+              autoFocus={autoFocus}
+              onKeyPress={onKeyPress}
+              onFocus={() => setFocused(true)}
+              onBlur={() => setFocused(false)}
+              onContentSizeChange={(e) => setHeight(Math.min(160, Math.max(22, e.nativeEvent.contentSize.height)))}
+              style={[
+                textStyles.body,
+                styles.input,
+                { color: t.text },
+                Platform.OS === "web" ? { height } : null,
+              ]}
+              accessibilityLabel="Message"
+              submitBehavior="newline"
+            />
+          </View>
+          <IconButton
+            icon="send"
+            label="Send"
+            variant="filled"
+            onPress={() => void send()}
+            disabled={!canSend}
+            size={19}
           />
         </View>
-        <IconButton
-          icon="send"
-          label="Send"
-          variant="filled"
-          onPress={() => void send()}
-          disabled={!canSend}
-          size={20}
-        />
       </View>
       <AttachMenuWithAnchor menu={menu} onClose={() => setMenu(null)} actions={actions} />
     </View>
@@ -211,18 +218,25 @@ function AttachmentChip({ file, onRemove }: { file: LocalFile; onRemove: () => v
 }
 
 const styles = StyleSheet.create({
-  wrap: { borderTopWidth: StyleSheet.hairlineWidth, paddingTop: 8, paddingHorizontal: 8 },
-  row: { flexDirection: "row", alignItems: "flex-end", gap: 6 },
+  wrap: { paddingTop: 6, paddingHorizontal: 12, width: "100%", maxWidth: ChatMaxWidth + 24, alignSelf: "center" },
+  card: {
+    borderRadius: 26,
+    borderWidth: 1,
+    padding: 5,
+    shadowRadius: 24,
+    shadowOffset: { width: 0, height: 8 },
+    elevation: 3,
+  },
+  row: { flexDirection: "row", alignItems: "flex-end", gap: 4 },
   inputBox: {
     flex: 1,
-    borderRadius: Radius.xl,
-    paddingHorizontal: 14,
+    paddingHorizontal: 4,
     paddingVertical: Platform.OS === "ios" ? 9 : 7,
-    minHeight: 40,
+    minHeight: 38,
     justifyContent: "center",
   },
   input: { maxHeight: 160, padding: 0, margin: 0, textAlignVertical: "center" },
-  tray: { gap: 8, paddingHorizontal: 4, paddingBottom: 8 },
+  tray: { gap: 8, padding: 4, paddingBottom: 8 },
   chip: {
     flexDirection: "row",
     alignItems: "center",

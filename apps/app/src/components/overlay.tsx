@@ -54,6 +54,7 @@ export function Sheet({
             styles.sheet,
             {
               backgroundColor: t.surface,
+              borderColor: t.border,
               maxHeight: height * 0.88,
               shadowColor: t.shadow,
             },
@@ -64,7 +65,7 @@ export function Sheet({
         >
           {!wide ? <View style={[styles.grabber, { backgroundColor: t.border }]} /> : null}
           {title ? (
-            <AppText variant="heading" style={styles.sheetTitle}>
+            <AppText variant="title" style={styles.sheetTitle}>
               {title}
             </AppText>
           ) : null}
@@ -147,7 +148,7 @@ export function ActionMenu({
           accessibilityRole="menu"
         >
           {title ? (
-            <AppText variant="caption" tone="faint" numberOfLines={1} style={{ paddingHorizontal: 12, paddingVertical: 6 }}>
+            <AppText variant="label" tone="faint" numberOfLines={1} style={{ paddingHorizontal: 12, paddingVertical: 8 }}>
               {title}
             </AppText>
           ) : null}
@@ -251,13 +252,13 @@ export function ToastProvider({ children }: { children: ReactNode }) {
           pointerEvents="none"
           style={[styles.toastWrap, { bottom: insets.bottom + 90, opacity }]}
         >
-          <View style={[styles.toast, { backgroundColor: t.scheme === "dark" ? "#E7ECF2" : "#111827" }]}>
+          <View style={[styles.toast, { backgroundColor: t.ink }]}>
             <Icon
               name={toast.icon ?? (toast.tone === "danger" ? "error" : "check")}
               size={16}
-              color={toast.tone === "danger" ? t.danger : t.scheme === "dark" ? "#0B0F14" : "#fff"}
+              color={toast.tone === "danger" ? t.danger : t.accent}
             />
-            <AppText variant="smallStrong" style={{ color: t.scheme === "dark" ? "#0B0F14" : "#fff" }}>
+            <AppText variant="smallStrong" style={{ color: t.onInk }}>
               {toast.message}
             </AppText>
           </View>
@@ -273,6 +274,7 @@ const styles = StyleSheet.create({
   bottom: { justifyContent: "flex-end" },
   sheet: {
     paddingTop: Spacing.md,
+    borderWidth: StyleSheet.hairlineWidth,
     shadowOpacity: 1,
     shadowRadius: 24,
     shadowOffset: { width: 0, height: 8 },
@@ -280,14 +282,14 @@ const styles = StyleSheet.create({
     overflow: "hidden",
   },
   grabber: { alignSelf: "center", width: 36, height: 4, borderRadius: 2, marginBottom: Spacing.sm },
-  sheetTitle: { paddingHorizontal: Spacing.xl, paddingTop: Spacing.xs, paddingBottom: Spacing.md },
+  sheetTitle: { paddingHorizontal: Spacing.xl, paddingTop: Spacing.sm, paddingBottom: Spacing.md, fontSize: 28, lineHeight: 34 },
   menuRow: {
     flexDirection: "row",
     alignItems: "center",
     gap: Spacing.md,
     height: 44,
     paddingHorizontal: Spacing.md,
-    borderRadius: Radius.sm,
+    borderRadius: Radius.sm + 2,
   },
   popover: {
     position: "absolute",
@@ -304,8 +306,13 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     gap: 8,
-    paddingHorizontal: 14,
-    paddingVertical: 10,
+    paddingHorizontal: 16,
+    paddingVertical: 11,
     borderRadius: Radius.pill,
+    shadowColor: "#000",
+    shadowOpacity: 0.2,
+    shadowRadius: 18,
+    shadowOffset: { width: 0, height: 8 },
+    elevation: 6,
   },
 });
