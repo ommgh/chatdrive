@@ -9,10 +9,18 @@
       "distribution": "internal"
     },
     "preview": {
-      "distribution": "internal"
+      "distribution": "internal",
+      "env": {
+        "EXPO_PUBLIC_API_URL": "https://chatdrive-api.om-67b.workers.dev",
+        "EXPO_PUBLIC_NEON_AUTH_URL": "https://ep-hidden-flower-bi0byz60.neonauth.c-5.ap-southeast-1.aws.neon.tech/neondb/auth"
+      }
     },
     "production": {
-      "autoIncrement": true
+      "autoIncrement": true,
+      "env": {
+        "EXPO_PUBLIC_API_URL": "https://chatdrive-api.om-67b.workers.dev",
+        "EXPO_PUBLIC_NEON_AUTH_URL": "https://ep-hidden-flower-bi0byz60.neonauth.c-5.ap-southeast-1.aws.neon.tech/neondb/auth"
+      }
     }
   },
   "submit": {
