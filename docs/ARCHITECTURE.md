@@ -111,16 +111,22 @@ chatdrive/
 └── turbo.json
 ```
 
-## Identifiers
+## Identifiers and infrastructure
+
+Secrets are **not** in the repo. They live in `services/api/.dev.vars` (Worker secrets) and `services/api/.env` (wrangler's Cloudflare token), both gitignored. For production, set them with `bunx wrangler secret put NAME`.
 
 | What | Value |
 |---|---|
 | Expo slug / scheme | `chatdrive` / `chatdrive://` |
-| EAS project id | `d45dcb3f-0281-46c0-8d01-d53e6352d635` (link with `eas init --id …` from `apps/app`) |
+| EAS project | id `d45dcb3f-0281-46c0-8d01-d53e6352d635`, owner `zudlab` (linked in `apps/app/app.json`) |
 | Tauri identifier | `com.ommgh.chatdrive` (placeholder; change before the first release if you prefer a domain) |
 | iOS bundle id / Android package | Not set yet. Pick one before the first `eas build` (suggest matching the Tauri identifier). |
-| R2 bucket | `chatdrive-blobs` |
-| GitHub | `github.com/ommgh/chatdrive`, branch `master` |
+| Neon project | `chatdrive`, id `sweet-river-54909660`, org ZudLabs, region `aws-ap-southeast-1` (Singapore, the closest to India), Postgres 18, logical replication **on** |
+| Neon branch / database | `main` (`br-rough-darkness-bitgsv84`) / `neondb`. Migration `0001_init.sql` applied; publication `powersync` exists. |
+| Neon Auth | Better Auth. Base URL `https://ep-hidden-flower-bi0byz60.neonauth.c-5.ap-southeast-1.aws.neon.tech/neondb/auth`; JWKS at `…/auth/.well-known/jwks.json`. Users are mirrored into `neon_auth.users_sync`. |
+| R2 bucket | `chatdrive` in account `67bd6b8225a9fd2bc26b20efe8c831a1`; S3 endpoint `https://67bd6b8225a9fd2bc26b20efe8c831a1.r2.cloudflarestorage.com` |
+| R2 credentials | S3 access key pair (verified: can list the bucket) and an R2 API token scoped to object access. **The token can't list buckets, set CORS, or deploy Workers.** Use `bunx wrangler login` or a token with Workers Scripts Edit + R2 admin for those. |
+| GitHub | `github.com/ommgh/chatdrive`, branch `master` (SSH remote) |
 
 ## Expected cost (personal use)
 

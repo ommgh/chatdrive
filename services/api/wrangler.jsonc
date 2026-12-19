@@ -6,8 +6,8 @@
   "compatibility_flags": ["nodejs_compat"],
   "observability": { "enabled": true },
   // File bytes (photos, videos, files, thumbnails). Create it with:
-  //   bunx wrangler r2 bucket create chatdrive-blobs
-  "r2_buckets": [{ "binding": "BLOBS", "bucket_name": "chatdrive-blobs" }]
+  //   bunx wrangler r2 bucket create chatdrive
+  "r2_buckets": [{ "binding": "BLOBS", "bucket_name": "chatdrive" }]
   // Secrets (set with `wrangler secret put`, or locally in .dev.vars):
   //   DATABASE_URL          Neon pooled connection string
   //   R2_ACCOUNT_ID, R2_ACCESS_KEY_ID, R2_SECRET_ACCESS_KEY   for presigned upload URLs
