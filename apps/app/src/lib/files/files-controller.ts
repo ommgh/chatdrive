@@ -169,7 +169,15 @@ export class FilesController {
     if (variant === "thumb" && !blob.thumb_r2_key) return null;
     if (variant === "original" && (blob.status === "pending" || blob.status === "failed")) return null;
 
-    if (WEB) return this.remoteUrl(blobId, variant).catch(() => null);
+    if (WEB) {
+      const remote = await this.remoteUrl(blobId, variant).catch(() => null);
+      if (!remote) return null;
+      // Photos and thumbnails go through fetch (R2 allows it via CORS) into a same-origin blob:
+      // URL. A plain <img src=presigned-url> is blocked under `Cross-Origin-Embedder-Policy:
+      // require-corp`, which WebKit (desktop shell, Safari) needs for the local database.
+      if (variant === "thumb" || blob.mime.startsWith("image/")) return this.objectUrl(`${blobId}:${variant}`, remote).catch(() => remote);
+      return remote;
+    }
 
     const name = variant === "thumb" ? "thumb.webp" : `original${extForMime(blob.mime) ? `.${extForMime(blob.mime)}` : ""}`;
     const cached = await P.cachedDownload(blobId, variant, name);
@@ -249,6 +257,23 @@ export class FilesController {
     const uri = await this.download(blobId, "original", filename);
     if (!uri) throw new Error(`Couldn't download the file (${mime}). Check your connection.`);
     return uri;
+  }
+
+  private objectUrls = new Map<string, Promise<string>>();
+
+  /** Web: fetch a (CORS-enabled) URL once and keep it as a blob: URL for this session. */
+  private objectUrl(key: string, url: string): Promise<string> {
+    let p = this.objectUrls.get(key);
+    if (!p) {
+      p = (async () => {
+        const res = await fetch(url, { mode: "cors" });
+        if (!res.ok) throw new Error(`download failed: ${res.status}`);
+        return URL.createObjectURL(await res.blob());
+      })();
+      p.catch(() => this.objectUrls.delete(key));
+      this.objectUrls.set(key, p);
+    }
+    return p;
   }
 
   private async remoteUrl(blobId: Id, variant: BlobVariant): Promise<string> {

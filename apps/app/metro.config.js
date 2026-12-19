@@ -6,8 +6,9 @@ const config = getDefaultConfig(__dirname);
 // expo-sqlite on web: load its wa-sqlite .wasm as an asset.
 config.resolver.assetExts.push("wasm");
 
-// expo-sqlite on web needs SharedArrayBuffer, which needs cross-origin isolation. The dev server
-// sends these; web hosts and the Tauri shell must send the same two headers.
+// Cross-origin isolation headers on Metro's responses (bundles, assets). Note that Expo serves the
+// HTML document before this middleware, so the page itself isn't isolated in dev. That's fine:
+// expo-sqlite only needs SharedArrayBuffer for its synchronous API, and the app uses async calls.
 const enhance = config.server.enhanceMiddleware;
 config.server.enhanceMiddleware = (middleware, server) => {
   const inner = enhance ? enhance(middleware, server) : middleware;

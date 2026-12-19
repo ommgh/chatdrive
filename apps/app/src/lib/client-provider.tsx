@@ -3,7 +3,10 @@
 import { createClient, type ChatDriveClient } from "@chatdrive/core";
 import * as Network from "expo-network";
 import { useEffect, useState, type ReactNode } from "react";
-import { AppState, Pressable, Text, View } from "react-native";
+import { AppState, Platform, View } from "react-native";
+
+import { AppBadge, AppText, Button } from "@/components/ui";
+import { useTheme } from "@/hooks/use-theme";
 
 import { useAuthInternals } from "@/lib/auth/auth-provider";
 import { API_URL } from "@/lib/config";
@@ -16,6 +19,7 @@ function isOnline(s: Network.NetworkState): boolean {
 }
 
 export function ClientProvider({ children }: { children: ReactNode }) {
+  const t = useTheme();
   const { status, user, signOut } = useAuth();
   const { getToken, registerSignOutHook } = useAuthInternals();
   const [client, setClient] = useState<ChatDriveClient | null>(null);
@@ -61,7 +65,7 @@ export function ClientProvider({ children }: { children: ReactNode }) {
       setClient(c);
     })().catch((e) => {
       console.error("local database failed to open", e);
-      if (!cancelled) setFailed({ userId, message: e instanceof Error ? e.message : String(e) });
+      if (!cancelled) setFailed({ userId, message: `${e instanceof Error ? e.message : String(e)}${storageDiagnostics()}` });
     });
 
     return () => {
@@ -78,15 +82,34 @@ export function ClientProvider({ children }: { children: ReactNode }) {
     // cross-origin isolation), say so instead of rendering screens that need the client.
     if (!failure) return null;
     return (
-      <View style={{ flex: 1, alignItems: "center", justifyContent: "center", padding: 24, gap: 12 }}>
-        <Text style={{ fontSize: 17, fontWeight: "600" }}>Chat Drive can&apos;t open its local storage</Text>
-        <Text style={{ textAlign: "center", opacity: 0.7 }}>{failure}</Text>
-        <Pressable onPress={() => void signOut()} style={{ padding: 12 }}>
-          <Text style={{ color: "#208AEF" }}>Sign out</Text>
-        </Pressable>
+      <View style={{ flex: 1, alignItems: "center", justifyContent: "center", padding: 24, gap: 14, backgroundColor: t.background }}>
+        <AppBadge size={64} />
+        <AppText variant="title" style={{ textAlign: "center", marginTop: 8 }}>
+          Can&apos;t open local storage
+        </AppText>
+        {Platform.OS === "web" ? (
+          <AppText tone="muted" style={{ textAlign: "center", maxWidth: 420 }}>
+            If Chat Drive is open in another tab or window, close it and try again.
+          </AppText>
+        ) : null}
+        <AppText variant="mono" tone="faint" selectable style={{ textAlign: "center", maxWidth: 520 }}>
+          {failure}
+        </AppText>
+        <View style={{ flexDirection: "row", gap: 10, marginTop: 8 }}>
+          {Platform.OS === "web" ? <Button title="Try again" onPress={() => globalThis.location?.reload()} /> : null}
+          <Button title="Sign out" variant="secondary" onPress={() => void signOut()} />
+        </View>
       </View>
     );
   }
 
   return <ClientContext.Provider value={userId ? client : null}>{children}</ClientContext.Provider>;
+}
+
+/** Web: what the local database needs, for the error screen (empty on native). */
+function storageDiagnostics(): string {
+  if (Platform.OS !== "web") return "";
+  const g = globalThis as { crossOriginIsolated?: boolean; SharedArrayBuffer?: unknown; navigator?: { storage?: { getDirectory?: unknown } } };
+  const yes = (v: unknown) => (v ? "yes" : "no");
+  return ` (cross-origin isolated: ${yes(g.crossOriginIsolated)}, SharedArrayBuffer: ${yes(g.SharedArrayBuffer)}, OPFS: ${yes(g.navigator?.storage?.getDirectory)})`;
 }
