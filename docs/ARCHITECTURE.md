@@ -119,8 +119,7 @@ Secrets are **not** in the repo. They live in `services/api/.dev.vars` (Worker s
 |---|---|
 | Expo slug / scheme | `chatdrive` / `chatdrive://` |
 | EAS project | id `d45dcb3f-0281-46c0-8d01-d53e6352d635`, owner `zudlab` (linked in `apps/app/app.json`) |
-| Tauri identifier | `com.ommgh.chatdrive` (placeholder; change before the first release if you prefer a domain) |
-| iOS bundle id / Android package | Not set yet. Pick one before the first `eas build` (suggest matching the Tauri identifier). |
+| App identifier | `com.zudlabs.chatdrive`: iOS bundle id, Android package, and Tauri identifier |
 | Neon project | `chatdrive`, id `sweet-river-54909660`, org ZudLabs, region `aws-ap-southeast-1` (Singapore, the closest to India), Postgres 18, logical replication **on** |
 | Neon branch / database | `main` (`br-rough-darkness-bitgsv84`) / `neondb`. Migration `0001_init.sql` applied; publication `powersync` exists. |
 | Neon Auth | Better Auth. Base URL `https://ep-hidden-flower-bi0byz60.neonauth.c-5.ap-southeast-1.aws.neon.tech/neondb/auth`; JWKS at `…/auth/.well-known/jwks.json`. Users are mirrored into `neon_auth.users_sync`. |
