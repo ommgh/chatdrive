@@ -142,3 +142,61 @@ export interface PokeMessage {
   type: "poke";
   version: number;
 }
+
+// ---------------------------------------------------------------------------
+// Blob uploads (docs/ARCHITECTURE.md, "Sending a photo, video or file")
+// Order on the device: write blob + item rows locally → push (the server must have the blobs row)
+// → presign → PUT bytes straight to R2 → complete. Thumbnails use variant "thumb".
+// ---------------------------------------------------------------------------
+
+export type BlobVariant = "original" | "thumb";
+
+/** Files above this size use multipart upload. */
+export const MULTIPART_THRESHOLD = 64 * 1024 * 1024;
+
+/** POST /v1/blobs/presign */
+export interface PresignRequest {
+  blob_id: Id;
+  variant?: BlobVariant;
+  /** Required for variant "thumb" (image/webp or image/jpeg). For "original" the server uses the blobs row. */
+  mime?: string;
+  size?: number;
+}
+
+export type PresignResponse =
+  /** Bytes already in R2 (deduped): skip straight to complete (or nothing for an uploaded blob). */
+  | { status: "exists" }
+  | { status: "upload"; url: string; headers: Record<string, string>; expires_at: Timestamp }
+  | {
+      status: "multipart";
+      upload_id: string;
+      part_size: number;
+      parts: { part_number: number; url: string }[];
+      expires_at: Timestamp;
+    };
+
+/** POST /v1/blobs/:id/complete */
+export interface CompleteRequest {
+  variant?: BlobVariant;
+  multipart?: { upload_id: string; parts: { part_number: number; etag: string }[] };
+}
+
+export interface CompleteResponse {
+  blob: Blob;
+}
+
+/** GET /v1/blobs/:id/url?variant=original|thumb&download=1 → a short-lived presigned GET URL. */
+export interface BlobUrlResponse {
+  url: string;
+  expires_at: Timestamp;
+}
+
+/** Error body of every non-2xx API response. */
+export interface ApiError {
+  error: string;
+  code?: string;
+}
+
+export * from "./ids";
+export type * from "./client/types";
+export { createClient, keyBetween, normalizeTimestamp, type EngineTuning } from "./client";
